@@ -158,8 +158,19 @@ in the engine args (21/23 streaming usage entries omitted `prompt_tokens_details
 - The platform auto-cancelled the Job at 16:34:23Z after ~45 m 17 s in the scheduling queue with
   **$0 cost**; cleanup operation `op_40465b1d8ec49b2b13f3a443` was created for endpoint
   `ie_140e0533d3eebae5d02c1f20`.
-- No endpoint became READY, no bench was submitted, and no metric was measured. The iteration was
-  aborted with reason `resource_failed` (no measured result claimed).
+- Trial `trial_01MASGMZZFZGDC8A7V3RJ1SRAE` never started (`started_at=null`) and was cancelled at
+  17:24:47Z; the Job reached `cancelled` / `allocation_state=released` / `service_status=DELETED` /
+  `inference.cleanup_confirmed=true` / replicas 0/0, and cleanup operation
+  `op_40465b1d8ec49b2b13f3a443` `SUCCEEDED` at 17:24:47Z deleting the endpoint. The Job also reported
+  failure object `REPLICA_START_FAILED` (phase `provisioning`, retryable true); cost remained $0
+  (`billable_seconds=0`).
+- No endpoint became READY, no bench was submitted, and no metric was measured. The iteration abort
+  (`resource_failed`) and loop closure are **blocked** at the RSI ledger guard: all three
+  `el job submit` calls used shell output redirection (`> file 2> file`), so no protected-CLI
+  `submission_acceptance` was recorded and submit ledger entries (lines 13, 15, 24) remain
+  unresolved. `abort_iteration` refused with "unverified resources block abort; record their
+  terminal Job identities first"; a project-administrator attestation through the public Loop API
+  (or a fresh Loop run with bare literal `el job submit ... --json` commands) is required.
 
 ## Jobs, Assets, Budget & Cleanup
 
@@ -167,7 +178,7 @@ in the engine args (21/23 streaming usage entries omitted `prompt_tokens_details
 | --- | --- | --- | --- | --- |
 | 1 | Inference | `job_01MASDNP53E0HAYX6002JFT994` | `cancelled`, `service_status=DELETED`, `cleanup_confirmed=true`, replicas 0/0 | $2.762334 |
 | 1 | Bench fast_probe | `job_01MASENJ5B97MV813NETTG64TQ` | `succeeded`, reward 0.234930 | $0.024800 |
-| 2 | Inference | `job_01MASGMWTQBM7SM2T615WJE3E8` | platform-cancelled in scheduling queue, $0 cost, cleanup op `op_40465b1d8ec49b2b13f3a443` | $0.000000 |
+| 2 | Inference | `job_01MASGMWTQBM7SM2T615WJE3E8` | `cancelled`, `allocation_state=released`, `service_status=DELETED`, `cleanup_confirmed=true`, replicas 0/0; cleanup op `op_40465b1d8ec49b2b13f3a443` `SUCCEEDED`; $0 cost | $0.000000 |
 | 2 | Bench | not submitted | — | $0.00 |
 | — | Recipe v1 | `envloop://recipes/rsi-agent/qwen4-35b-a3b-128k-thinking-vllm@c72adc185b0842b96548b8082e92c43a373c09b34426de23a65e7e92d85503b2` | immutable | — |
 | — | Recipe v2 | `envloop://recipes/rsi-agent/qwen4-35b-a3b-128k-thinking-vllm@b5e451890fba6572a4da239c6307487a85c3a9ae0fadf66aadc9c38dca3fbeaa` | immutable (unmeasured) | — |
@@ -185,7 +196,7 @@ Iteration 1 evidence: bench artifact bucket
 
 ## Verdict & Next Steps
 
-- **Decision: iteration 1 reject; iteration 2 aborted unmeasured (resource_failed).**
+- **Decision: iteration 1 reject; iteration 2 unmeasured (resource_failed, cleanup verified; RSI iteration abort blocked by unresolved ledger submit entries).**
 - **Why:** honest TPS/$ on the cheapest 1×H100 topology is 30.16 against a 178.3858 Roofline-90
   stretch gate (16.9%), confounded by the 63.29 GiB node's 14.57 GiB KV capacity forcing two-wave
   C16 admission; the r8 2×H100 TP2 deployment reached 31.93 TPS/$ (17.9%) at 2× the cost.
@@ -197,6 +208,10 @@ Iteration 1 evidence: bench artifact bucket
 - **What remains unverified:** iteration 2 (recipe `b5e45189`, NVFP4 KV) was never served and has
   no measurement; Stage 2 full 102-request metrics (C1/C4, 3-rep C16 stability, 20-item quality) and
   zero quality regression vs a same-eval baseline were not evaluated in either r9 iteration.
+- **Operational lesson:** run `el job submit ... --json` as a bare literal command with no `>`/`2>`
+  redirection; redirection defeats the protected CLI receipt capture and leaves unresolved submit
+  ledger entries that block `abort_iteration` and `finish_loop` until a project administrator
+  attests them through the public Loop API.
 
 ## Sources
 

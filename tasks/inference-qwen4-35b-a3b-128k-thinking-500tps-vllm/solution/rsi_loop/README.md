@@ -20,8 +20,11 @@ unmeasured iteration that was cancelled in the platform scheduling queue:
   its Inference Job submitted, but the Job stayed in the scheduling queue 45 m 17 s and was
   platform-cancelled at 16:34:23Z with **$0 cost**. No metric was measured.
 
-Loop spend was **$2.787134 of $35.00** (iteration 1 only; iteration 2 $0) with 0 active GPU Jobs
-remaining once iteration 2 cleanup is confirmed.
+Loop spend was **$2.787134 of $35.00** (iteration 1 only; iteration 2 $0) with **0 active GPU Jobs**
+remaining: iteration 2 Job is `cancelled`, endpoint deleted, cleanup operation `SUCCEEDED`,
+`inference.cleanup_confirmed=true`. The RSI iteration 2 abort and `finish_loop` could not be recorded
+because the shell-redirected `el job submit` calls left three unresolved ledger submit entries
+(needing a project-administrator attestation through the public Loop API).
 
 - [`reports/performance.md`](reports/performance.md): Roofline-90 derivation, parameter/optimization
   diff for both iterations, measured results plus historical r7/r8 references, jobs, spend, cleanup,

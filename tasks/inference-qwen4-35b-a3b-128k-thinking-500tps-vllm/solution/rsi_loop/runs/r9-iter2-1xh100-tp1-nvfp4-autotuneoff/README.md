@@ -20,13 +20,18 @@ autotune change from iteration 1. Candidate recipe published as
   auto-cancelled it at 2026-12-26T16:34:23Z with **$0 cost**.
 - No endpoint (`ie_140e0533d3eebae5d02c1f20`) became READY, no smoke probe ran, no bench Job was
   submitted, and no throughput/TTFT/quality metric exists for this configuration.
-- Cleanup operation `op_40465b1d8ec49b2b13f3a443` (kind endpoint) was in `RUNNING` status at the
-  time of writing; the Job state was `cancelling`, `service_status=DELETING`,
-  `allocation_state=allocated`, `cleanup_confirmed=false`, cost `$0`.
-
-The RSI iteration was closed with `abort_iteration(state="failed", reason="resource_failed")`; no
-`report.json` is fabricated for this run. The configuration remains **unverified**; a future loop
-should re-test recipe `b5e45189` on a full-memory H100 node when capacity is free.
+- Trial `trial_01MASGMZZFZGDC8A7V3RJ1SRAE` never started (`started_at=null`) and was cancelled at
+  2026-12-26T17:24:47Z. Job final state: `cancelled`, `allocation_state=released`,
+  `service_status=DELETED`, `inference.cleanup_confirmed=true`, replicas 0/0, `finished_at`
+  2026-12-26T17:24:47.573556Z, failure object `REPLICA_START_FAILED` (phase `provisioning`,
+  retryable true), cost `$0`. Cleanup operation `op_40465b1d8ec49b2b13f3a443` `SUCCEEDED` at
+  17:24:47.679932Z with endpoint `ie_140e0533d3eebae5d02c1f20` deleted; 0 GPUs remain in use.
+- The RSI iteration 2 `abort_iteration(state="failed", reason="resource_failed")` call was **refused**
+  (`unverified resources block abort; record their terminal Job identities first`) because the
+  shell-redirected `el job submit` call left an unresolved ledger submit entry (line 24). No
+  `report.json` is fabricated for this run. The configuration remains **unverified**; a future loop
+  should re-test recipe `b5e45189` on a full-memory H100 node when capacity is free, using bare
+  literal `el job submit ... --json` commands without output redirection.
 
 ## Files
 

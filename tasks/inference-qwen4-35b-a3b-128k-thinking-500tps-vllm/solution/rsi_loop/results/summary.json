@@ -71,19 +71,31 @@
     "version": "v1",
     "decision": "reject",
     "stage": "fast_probe",
-    "predicted_interval": [54.0, 66.0],
+    "predicted_interval": [
+      54.0,
+      66.0
+    ],
     "predicted_hit": false,
     "throughput_per_gpu_dollar": 30.157891397253632,
     "tps_per_gpu": 234.9299739846058,
     "aggregate_output_tps_c16_min": 234.9299739846058,
-    "aggregate_output_tps_c16_reps": [234.9299739846058],
+    "aggregate_output_tps_c16_reps": [
+      234.9299739846058
+    ],
     "c16_mean": 234.9299739846058,
-    "c16_wall_sec": [100.10642576217651],
+    "c16_wall_sec": [
+      100.10642576217651
+    ],
     "c16_stability_ratio": 1.0,
     "ttft_p95_sec": 88.93534898757935,
     "c1_output_tps": null,
     "c4_output_tps": null,
-    "quality_dev": {"passed": 5, "total": 5, "pass_rate": 1.0, "failed_families": []},
+    "quality_dev": {
+      "passed": 5,
+      "total": 5,
+      "pass_rate": 1.0,
+      "failed_families": []
+    },
     "long_context": {
       "requests": 16,
       "answer_ok": 16,
@@ -112,17 +124,64 @@
     "stage2_run": false
   },
   "gates": {
-    "throughput_per_gpu_dollar": {"threshold": ">= 178.3858", "measured": 30.157891397253632, "pass": false},
-    "aggregate_output_tps_c16_min": {"threshold": ">= 2779.2501", "measured": 234.9299739846058, "pass": false},
-    "c16_stability_ratio": {"threshold": "in [0.90, 1.0]", "measured": 1.0, "pass": true},
-    "ttft_p95_sec": {"threshold": "<= 4.2017", "measured": 88.93534898757935, "pass": false},
-    "c1_output_tps": {"threshold": ">= 1044.3241", "measured": null, "pass": null, "note": "not evaluated in stage1 fast_probe"},
-    "quality_dev_pass_rate": {"threshold": ">= 0.85", "measured": 1.0, "passed": 5, "total": 5, "pass": true},
-    "long_context_exact_answer": {"requests": 16, "answer_ok": 16, "finish_stop": 16, "pass": true},
-    "cached_tokens": {"threshold": "== 0", "reported_total": 0, "unreported_requests": 21, "pass": true},
-    "cold_start_ready_sec": {"threshold": "<= 1200", "measured": 968, "pass": true},
-    "hardware_envelope": {"pass": true, "note": "1x H100, single replica, memory_mb=196608, max_model_len=131072"},
-    "zero_quality_regression_vs_baseline": {"pass": "unverified", "note": "baseline was not measured on the frozen eval within budget"}
+    "throughput_per_gpu_dollar": {
+      "threshold": ">= 178.3858",
+      "measured": 30.157891397253632,
+      "pass": false
+    },
+    "aggregate_output_tps_c16_min": {
+      "threshold": ">= 2779.2501",
+      "measured": 234.9299739846058,
+      "pass": false
+    },
+    "c16_stability_ratio": {
+      "threshold": "in [0.90, 1.0]",
+      "measured": 1.0,
+      "pass": true
+    },
+    "ttft_p95_sec": {
+      "threshold": "<= 4.2017",
+      "measured": 88.93534898757935,
+      "pass": false
+    },
+    "c1_output_tps": {
+      "threshold": ">= 1044.3241",
+      "measured": null,
+      "pass": null,
+      "note": "not evaluated in stage1 fast_probe"
+    },
+    "quality_dev_pass_rate": {
+      "threshold": ">= 0.85",
+      "measured": 1.0,
+      "passed": 5,
+      "total": 5,
+      "pass": true
+    },
+    "long_context_exact_answer": {
+      "requests": 16,
+      "answer_ok": 16,
+      "finish_stop": 16,
+      "pass": true
+    },
+    "cached_tokens": {
+      "threshold": "== 0",
+      "reported_total": 0,
+      "unreported_requests": 21,
+      "pass": true
+    },
+    "cold_start_ready_sec": {
+      "threshold": "<= 1200",
+      "measured": 968,
+      "pass": true
+    },
+    "hardware_envelope": {
+      "pass": true,
+      "note": "1x H100, single replica, memory_mb=196608, max_model_len=131072"
+    },
+    "zero_quality_regression_vs_baseline": {
+      "pass": "unverified",
+      "note": "baseline was not measured on the frozen eval within budget"
+    }
   },
   "iterations": [
     {
@@ -137,11 +196,27 @@
       "aggregate_output_tps_c16_min": 234.9299739846058,
       "ttft_p95_sec": 88.93534898757935,
       "c16_wall_sec": 100.10642576217651,
-      "quality_dev": {"passed": 5, "total": 5, "pass_rate": 1.0},
-      "long_context": {"requests": 16, "answer_ok": 16, "finish_stop": 16, "reasoning": 16, "nonempty_final": 16, "mean_completion_tokens": 1469.875},
+      "quality_dev": {
+        "passed": 5,
+        "total": 5,
+        "pass_rate": 1.0
+      },
+      "long_context": {
+        "requests": 16,
+        "answer_ok": 16,
+        "finish_stop": 16,
+        "reasoning": 16,
+        "nonempty_final": 16,
+        "mean_completion_tokens": 1469.875
+      },
       "cold_start_ready_sec": 968,
       "spend_usd": 2.787134,
-      "cleanup": {"inference_job_final_status": "cancelled", "service_status": "DELETED", "cleanup_confirmed": true, "active_gpu_jobs_remaining": 0}
+      "cleanup": {
+        "inference_job_final_status": "cancelled",
+        "service_status": "DELETED",
+        "cleanup_confirmed": true,
+        "active_gpu_jobs_remaining": 0
+      }
     },
     {
       "iteration": 2,
@@ -159,8 +234,27 @@
       "long_context": null,
       "cold_start_ready_sec": null,
       "spend_usd": 0.0,
-      "note": "Inference Job job_01MASGMWTQBM7SM2T615WJE3E8 stayed pending in scheduling 45m17s and was cancelled by the platform at 2026-12-26T16:34:23Z with $0 cost; no endpoint READY, no bench submitted, no metric measured.",
-      "cleanup": {"inference_job_final_status": "cancelling", "service_status": "DELETING", "cleanup_confirmed": false, "cleanup_operation_id": "op_40465b1d8ec49b2b13f3a443", "active_gpu_jobs_remaining": null}
+      "note": "Inference Job job_01MASGMWTQBM7SM2T615WJE3E8 stayed pending in scheduling 45m17s and was cancelled at 2026-12-26T16:34:23Z with $0 cost; after cleanup completed, the Job reported failure REPLICA_START_FAILED (phase provisioning, retryable true). Trial trial_01MASGMZZFZGDC8A7V3RJ1SRAE never started (started_at null) and was cancelled 2026-12-26T17:24:47Z. No endpoint READY, no bench submitted, no metric measured.",
+      "cleanup": {
+        "inference_job_final_status": "cancelled",
+        "allocation_state": "released",
+        "service_status": "DELETED",
+        "cleanup_confirmed": true,
+        "replicas": {
+          "active": 0,
+          "ready": 0
+        },
+        "cleanup_operation_id": "op_40465b1d8ec49b2b13f3a443",
+        "cleanup_operation_status": "SUCCEEDED",
+        "cleanup_resources_deleted": [
+          {
+            "kind": "endpoint",
+            "id": "ie_140e0533d3eebae5d02c1f20"
+          }
+        ],
+        "finished_at": "2026-12-26T17:24:47.573556+00:00",
+        "active_gpu_jobs_remaining": 0
+      }
     }
   ],
   "historical_full_eval_reference": {
@@ -172,7 +266,11 @@
     "aggregate_output_tps_c16_min": 452.1099849858003,
     "throughput_per_gpu_dollar": 58.03722631371068,
     "ttft_p95_sec": 39.18677043914795,
-    "quality_dev": {"passed": 20, "total": 20, "pass_rate": 1.0},
+    "quality_dev": {
+      "passed": 20,
+      "total": 20,
+      "pass_rate": 1.0
+    },
     "note": "Historical pre-Roofline-90 1xH100 full 102-request baseline; comparison only, not used for Roofline-90 gate accounting."
   },
   "jobs": {
@@ -182,7 +280,8 @@
     "iteration1_bench_artifact": "envloop://artifacts/envloop/job_01MASENJ5B97MV813NETTG64TQ-trial_01MASENNK2WS8X9ZMEDJH8M6HP-outputs@3043b0c5f412f96e4358b7b3f8d910e25a01455da1c03bc9f3ec0e2a14472339",
     "iteration2_inference_job_id": "job_01MASGMWTQBM7SM2T615WJE3E8",
     "iteration2_bench_job_id": null,
-    "iteration2_cleanup_operation_id": "op_40465b1d8ec49b2b13f3a443"
+    "iteration2_cleanup_operation_id": "op_40465b1d8ec49b2b13f3a443",
+    "iteration2_failure_code": "REPLICA_START_FAILED"
   },
   "spend_usd": {
     "iteration1": 2.787134,
@@ -192,9 +291,23 @@
     "iteration_cap": 10.0
   },
   "cleanup": {
-    "iteration1": {"inference_job_final_status": "cancelled", "service_status": "DELETED", "cleanup_confirmed": true, "stopped_at": "2026-12-26T15:19:24.130612+00:00"},
-    "iteration2": {"inference_job_final_status": "cancelling", "service_status": "DELETING", "cleanup_confirmed": false, "cleanup_operation_id": "op_40465b1d8ec49b2b13f3a443"},
-    "active_gpu_jobs_remaining": null
+    "iteration1": {
+      "inference_job_final_status": "cancelled",
+      "service_status": "DELETED",
+      "cleanup_confirmed": true,
+      "stopped_at": "2026-12-26T15:19:24.130612+00:00"
+    },
+    "iteration2": {
+      "inference_job_final_status": "cancelled",
+      "allocation_state": "released",
+      "service_status": "DELETED",
+      "cleanup_confirmed": true,
+      "cleanup_operation_id": "op_40465b1d8ec49b2b13f3a443",
+      "cleanup_operation_status": "SUCCEEDED",
+      "finished_at": "2026-12-26T17:24:47.573556+00:00",
+      "stopped_at": "2026-12-26T17:24:47.573556+00:00"
+    },
+    "active_gpu_jobs_remaining": 0
   },
   "stop_recommendation": "stop_failure",
   "sources": [
@@ -206,5 +319,11 @@
     "https://arxiv.org/abs/2612.17856",
     "https://docs.vllm.ai/en/latest/configuration/optimization.html",
     "https://docs.envloop.ai"
-  ]
+  ],
+  "loop_closed": false,
+  "loop_closure": {
+    "status": "blocked_pending_operator_attestation",
+    "reason": "Three el job submit calls used shell output redirection, so no protected_cli_v1 submission_acceptance was recorded and ledger submit entries (lines 13, 15, 24) remain unresolved. abort_iteration refused: unverified resources block abort; finish_loop requires those entries attested through the public Loop API by a project administrator.",
+    "iteration2_abort": "not recorded (refused)"
+  }
 }
