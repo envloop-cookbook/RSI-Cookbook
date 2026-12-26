@@ -93,7 +93,7 @@ def command(environ: dict[str, str]) -> list[str]:
                 raise ValueError('Invalid engine ' + key)
             engine_args[key] = value
     if kv_cache_dtype is not None:
-        if kv_cache_dtype not in ('auto', 'fp8', 'fp8_e4m3', 'fp8_e5m2'):
+        if kv_cache_dtype not in ('auto', 'fp8', 'fp8_e4m3', 'fp8_e5m2', 'nvfp4'):
             raise ValueError('Invalid engine kv_cache_dtype')
         engine_args['kv_cache_dtype'] = kv_cache_dtype
     if enable_speculative_decoding is not None:

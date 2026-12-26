@@ -1,0 +1,15 @@
+{
+  "model": "YOUR_WORKSPACE_ID/cookbook-qwen4-35b-a3b-128k-roofline90-r9-i1-autotune1g",
+  "temperature": 0,
+  "max_tokens": 2048,
+  "stream": false,
+  "chat_template_kwargs": {
+    "enable_thinking": true
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "9f3a7c21d4e8b6051a2c3d4e5f607182 REQUEST-NONCE 9f3a7c21d4e8b6051a2c3d4e5f607182 Reply with the single word READY."
+    }
+  ]
+}

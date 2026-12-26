@@ -100,11 +100,11 @@ def engine_command(config: dict[str, Any]) -> list[str]:
         argv += ['--chat-template', _path(config['chat_template'])]
     extras = config.get('engine_args', {})
     booleans = {'enforce_eager', 'enable_prefix_caching', 'enable_chunked_prefill',
-                'disable_log_requests', 'enable_auto_tool_choice', 'async_scheduling', 'language_model_only',
-                'trust_remote_code'}
+                'disable_log_requests', 'disable_flashinfer_autotune', 'enable_auto_tool_choice',
+                'async_scheduling', 'language_model_only', 'trust_remote_code'}
     integers = {'max_num_seqs', 'max_num_batched_tokens', 'seed', 'max_logprobs', 'kv_cache_memory_bytes'}
     enums = {'quantization': {'awq', 'gptq', 'fp8', 'fp8_per_tensor', 'fp8_per_block', 'online', 'compressed-tensors', 'bitsandbytes'},
-             'kv_cache_dtype': {'auto', 'fp8', 'fp8_e4m3', 'fp8_e5m2'},
+             'kv_cache_dtype': {'auto', 'fp8', 'fp8_e4m3', 'fp8_e5m2', 'nvfp4'},
              'generation_config': {'vllm'},
              'logprobs_mode': {'raw_logprobs'},
              'reasoning_parser': {'qwen3', 'qwen4', 'deepseek_r1', 'glm45', 'none'},
@@ -122,6 +122,10 @@ def engine_command(config: dict[str, Any]) -> list[str]:
         if key in booleans:
             if type(value) is not bool:
                 raise ValueError('Invalid boolean engine argument')
+            if key == 'disable_flashinfer_autotune':
+                if value:
+                    argv += ['--disable-flashinfer-autotune']
+                continue
             # vLLM 0.31.0 uses argparse.BooleanOptionalAction, not disable-* aliases.
             option = 'enable_log_requests' if key == 'disable_log_requests' else key
             enabled = not value if key == 'disable_log_requests' else value
