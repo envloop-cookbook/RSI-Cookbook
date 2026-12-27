@@ -29,10 +29,11 @@ historical = json.loads(
     (solution_dir / "rsi_loop/runs/iter1-2xh100-tp2-fp8-opt1/report.json").read_text(encoding="utf-8")
 )
 
-c16_min = 472.96081176006044
-ttft_p95 = 31.209156274795532
-tps_per_gpu = 236.48040588003022
-tpd = 30.35691988190375
+c16_min = 443.2450310368218
+ttft_p95 = 39.30306434631348
+tps_per_gpu = 443.2450310368218
+tpd = 56.89923376595915
+cold_start = 2002.873392
 report = {
     "task": "envloop/inference-qwen4-35b-a3b-128k-thinking-500tps-vllm",
     "mode": "measured_live",
@@ -43,8 +44,16 @@ report = {
     "model": recipe_cfg["model"],
     "revision": recipe_cfg["revision"],
     "recipe": recipe_cfg["candidate_recipe"],
-    "latest_loop_slug": "qwen4-35b-a3b-128k-roofline90-r8",
-    "hardware": {"gpus": 2, "gpu_type": "H100", "replicas": 1, "tensor_parallel_size": 2, "data_parallel_size": 1},
+    "latest_loop_slug": "qwen4-35b-a3b-128k-roofline90-r10",
+    "hardware": {"gpus": 1, "gpu_type": "H100", "replicas": 1, "tensor_parallel_size": 1, "data_parallel_size": 1},
+    "planned_hardware": {
+        "gpus": 2,
+        "gpu_type": "H100",
+        "tensor_parallel_size": 1,
+        "data_parallel_size": 2,
+        "executed": False,
+        "note": "Planned 2xH100 TP1xDP2 experiment was not executed: all five 2xH100 submissions failed in infrastructure (4 nodes reported NVIDIA driver 12080 incompatible with the torch cu13.2 image; 1 REPLICA_SUBMIT_FAILED). The measurement is a contingency 1xH100 TP1xDP1 fallback with the same recipe c72adc18 and max_num_batched_tokens=32768; the DP2 hypothesis remains untested.",
+    },
     "context_window": 131072,
     "thinking": True,
     "cold_prefix": True,
@@ -53,7 +62,7 @@ report = {
     "aggregate_output_tps_c16_reps": [c16_min],
     "c16_mean": c16_min,
     "c16_stability_ratio": 1.0,
-    "c16_wall_sec": [42.22971439361572],
+    "c16_wall_sec": [50.222785234451294],
     "ttft_p95_sec": ttft_p95,
     "c1_output_tps": None,
     "c4_output_tps": None,
@@ -61,8 +70,9 @@ report = {
     "cached_tokens": 0,
     "cached_tokens_unreported_requests": 21,
     "cached_tokens_note": "Server ran enable_prefix_caching=false; streaming usage omitted prompt_tokens_details on 21/23 requests, so cached_tokens_total is reported as 0; unique 128-bit nonces and unique prompt SHA-256 hashes verified across all requests.",
-    "cold_start_ready_sec": 533.747318,
-    "cold_start_note": "REPLICA_REQUESTED (2026-12-25T10:37:07.901931Z) to first READY (2026-12-25T10:46:01.649249Z); job created 10:36:56.48Z.",
+    "cold_start_ready_sec": cold_start,
+    "cold_start_ready_sec_scheduled_to_ready": 1142.923237,
+    "cold_start_note": "REPLICA_REQUESTED (2026-12-27T04:05:57.053014Z) to first READY (2026-12-27T04:39:19.926406Z), including ~14.3 min in scheduling queue; scheduled/running 04:20:17.003169Z to READY is 1142.923237s; job created 04:05:47.341819Z. The request-to-ready gate fails due to queue wait, recorded per lesson gl-6131f54e5b.",
     "tps_per_gpu": tps_per_gpu,
     "throughput_per_gpu_dollar": tpd,
     "gpu_hourly_usd": 7.79,
@@ -80,9 +90,9 @@ report = {
         "finish_stop": 16,
         "reasoning_observed": 16,
         "nonempty_final": 16,
-        "prompt_tokens_min": 65778,
-        "prompt_tokens_max": 123361,
-        "mean_completion_tokens": 1248.3125,
+        "prompt_tokens_min": 65728,
+        "prompt_tokens_max": 123315,
+        "mean_completion_tokens": 1391.3125,
         "errors": [],
     },
     "unique_nonces": True,
@@ -95,14 +105,15 @@ report = {
         "c1_output_tps": {"pass": None, "value": None, "threshold": ">= 1044.3241", "note": "not evaluated in stage1 fast_probe"},
         "quality_dev_pass_rate": {"pass": True, "value": 1.0, "threshold": ">= 0.85"},
         "cached_tokens": {"pass": True, "value": 0, "threshold": "== 0"},
-        "cold_start_ready_sec": {"pass": True, "value": 533.747318, "threshold": "<= 1200"},
+        "cold_start_ready_sec": {"pass": False, "value": cold_start, "threshold": "<= 1200"},
         "throughput_per_gpu_dollar": {"pass": False, "value": tpd, "threshold": ">= 178.3858"},
     },
     "gates_passed": False,
     "gate_failures": [
-        "aggregate_output_tps_c16_min 472.961 < 2779.2501",
-        "ttft_p95_sec 31.209 > 4.2017",
-        "throughput_per_gpu_dollar 30.357 < 178.3858",
+        "aggregate_output_tps_c16_min 443.245 < 2779.2501",
+        "ttft_p95_sec 39.303 > 4.2017",
+        "throughput_per_gpu_dollar 56.899 < 178.3858",
+        "cold_start_ready_sec 2002.873 > 1200 (includes 14.3m scheduling queue; 1142.923s scheduled-to-ready)",
         "c1_output_tps not evaluated in stage1 fast_probe",
     ],
     "roofline_basis": protocol["roofline_basis"],
@@ -112,17 +123,25 @@ report = {
         "protocol_gpu_budget_usd": 30.0,
         "protocol_agent_token_budget_usd": 5.0,
         "protocol_max_iter_cost_usd": 10.0,
-        "iteration_inference_jobs_cost_usd": 3.362047,
-        "iteration_bench_jobs_cost_usd": 0.012933,
-        "iteration_total_cost_usd": 3.37498,
-        "cumulative_loop_cost_usd": 7.047882,
+        "iteration_inference_jobs_cost_usd": 5.11143,
+        "iteration_bench_jobs_cost_usd": 0.016267,
+        "iteration_total_cost_usd": 5.127697,
+        "cumulative_loop_cost_usd": 5.127697,
         "within_total_budget_usd": True,
         "within_max_iter_cost_usd": True,
     },
     "jobs": {
-        "inference_job_id": "job_01MAPCCWS8NCXPZZED33YMMFX1",
-        "bench_job_id": "job_01MAPD1G0197KT0E6R7Y8X4GXM",
-        "fast_probe_bench_job_id": "job_01MAPD1G0197KT0E6R7Y8X4GXM",
+        "inference_job_id": "job_01MATTT2XAKSXB7P4Z739ETNPR",
+        "bench_job_id": "job_01MATWSC68A56VCKXDD028PDWF",
+        "fast_probe_bench_job_id": "job_01MATWSC68A56VCKXDD028PDWF",
+        "failed_2xh100_attempt_ids": [
+            "job_01MATQ2N570MP8ESK1TM3CZMZ6",
+            "job_01MATQYNDH5R84X5BZGD6ENQVN",
+            "job_01MATRMW325BRXJXPGP9J3710X",
+            "job_01MATSVKBAPC8EDYKX50TWBV9T",
+            "job_01MATTZ1C4B6PM6N2RCACCK7YQ",
+            "job_01MATV7Z5G0F63P9DEW803M34B",
+        ],
     },
     "cleanup": {
         "inference_job_final_status": "cancelled",
@@ -144,7 +163,7 @@ report = {
         "gate_failures": historical.get("gate_failures"),
         "note": "Historical pre-Roofline-90 full 102-request eval on the earlier fp8_per_tensor/triton recipe; included for comparison only and not used for Roofline-90 gate accounting.",
     },
-    "evidence_scope": "live Stage 1 fast_probe (23 requests) on 2xH100 TP2 fp8_per_block fp8-KV MTP2 max_num_batched_tokens=131072; 30.36 TPS/$ vs Roofline-90 target 178.3858; see rsi_loop/reports/performance.md",
+    "evidence_scope": "live Stage 1 fast_probe (23 requests) measured on contingency 1xH100 TP1xDP1 fp8_per_block fp8-KV MTP2 max_num_batched_tokens=32768 (recipe c72adc18) after 5/5 planned 2xH100 TP1xDP2 submissions failed in infrastructure (4x NVIDIA driver 12080, 1x REPLICA_SUBMIT_FAILED); 56.90 TPS/$ vs Roofline-90 target 178.3858; planned DP2 hypothesis untested; see rsi_loop/reports/performance.md",
 }
 (out / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 PY

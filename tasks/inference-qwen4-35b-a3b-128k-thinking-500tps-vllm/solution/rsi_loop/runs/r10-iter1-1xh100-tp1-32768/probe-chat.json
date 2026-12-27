@@ -1,0 +1,16 @@
+{
+  "model": "YOUR_WORKSPACE_ID/cookbook-qwen4-35b-a3b-128k-roofline90-r10-i1-1xh100-fb",
+  "temperature": 0,
+  "seed": 17,
+  "max_tokens": 2048,
+  "stream": false,
+  "chat_template_kwargs": {
+    "enable_thinking": true
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "a563d94ad50f1fe3d0d9b4555a3e789b REQUEST-NONCE f7538aa30a6d65751650c2735e92030d\nRECORD category=alpha amount=114\nRECORD category=beta amount=250\nRECORD category=alpha amount=486\nCompute the sum of amount values for category alpha and finish with `FINAL_ANSWER: <integer>`."
+    }
+  ]
+}

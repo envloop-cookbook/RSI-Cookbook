@@ -29,8 +29,11 @@ Engine image pinned in JobSpecs:
 
 Use `solution/prepare.py` to emit offline deliverables (`--plan` prints the summary; `--output DIR`
 writes `inference.job.json`, `bench.job.json`, `protocol.json`, `recipe-config.json`, `probe-chat.json`).
-The validated Inference JobSpec requests 2×H100, 16 CPUs, `memory_mb = 196608`, `storage_mb = 262144`,
-`shm_mb = 16384`, `max_replicas = 1`, `max_cost_usd = 10`.
+The validated measured-fallback Inference JobSpec requests 1×H100, 16 CPUs, `memory_mb = 196608`,
+`storage_mb = 262144`, `shm_mb = 16384`, `max_replicas = 1`, `max_cost_usd = 8`. The r10 iteration-1 plan
+targeted 2×H100 TP1×DP2 with `max_cost_usd = 8`, but all five 2×H100 submissions failed before serving
+(4× NVIDIA driver 12080 incompatible with torch cu13.2, 1× `REPLICA_SUBMIT_FAILED`, all $0); the
+measured result is the 1×H100 TP1×DP1 contingency with the same recipe and `32768` batched tokens.
 
 ## Measured results (frozen bench `...thinking-bench@cb3832c1...`)
 
@@ -38,6 +41,7 @@ The validated Inference JobSpec requests 2×H100, 16 CPUs, `memory_mb = 196608`,
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | r8 iter 1 | fast_probe (23 req) | TP2, fp8_per_block, flashinfer GDN, MTP2, 32768 | 497.50 | 31.93 | 31.65 | 5/5 | 632.0 | fail (stretch Roofline-90) |
 | r8 iter 2 | fast_probe (23 req) | `max_num_batched_tokens 32768 -> 131072` + post-READY long-context warmup | 472.96 | 30.36 | 31.21 | 5/5 | 533.75 | fail (stretch Roofline-90) |
+| r10 iter 1 | fast_probe (23 req) | contingency 1×H100 TP1×DP1, 32768 (planned 2×H100 TP1×DP2 failed on node driver 12080) | 443.25 | 56.90 | 39.30 | 5/5 | 2002.87 (1142.92 scheduled→ready) | fail (stretch Roofline-90) |
 | r7 (historical, previous loop) | full (102 req) | fp8_per_tensor, triton GDN, 131072, autotune disabled | 499.60 | 32.07 | 27.60 | 20/20 | 692.24 | fail (old 500 floor by 0.40) |
 
 All runs used `enable_prefix_caching = false`, unique 128-bit nonce at byte 0, `cached_tokens == 0`,
@@ -47,7 +51,7 @@ The Roofline-90 stretch gates (`throughput_per_gpu_dollar >= 178.3858`, C16 `>= 
 TTFT p95 `<= 4.2017 s`, C1 `>= 1044.3241`) are derived from the offline `envloop-roofline`
 2×H100 SXM bf16 batch-16 basis (ideal `198.2064` TPS/$, prefill bound `3.7815 s`, decode bound
 `3088.0557` tok/s). With cold 64K–123K prompts the measured wall time is prefill-bound (~50K
-aggregate prompt tok/s, TTFT p95 ~31 s), so honest measurements reach ~17% of the stretch target.
+aggregate prompt tok/s, TTFT p95 ~31 s), so honest measurements reach ~17% (2×H100 TP2) to ~32% (1×H100 TP1×DP1 fallback) of the stretch target.
 
 ## Sources
 

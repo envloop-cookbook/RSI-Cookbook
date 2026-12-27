@@ -1,0 +1,46 @@
+{
+  "job_id": "job_01MATTT2XAKSXB7P4Z739ETNPR",
+  "source": "sanitized numeric excerpts from the inference runtime log",
+  "engine": "vLLM v0.36.0rc1.dev217+g124544149",
+  "parallelism": {
+    "tensor_parallel_size": 1,
+    "data_parallel_size": 1
+  },
+  "config": {
+    "max_model_len": 131072,
+    "max_num_batched_tokens": 32768,
+    "max_num_seqs": 64,
+    "gpu_memory_utilization": 0.94,
+    "quantization": "fp8_per_block",
+    "kv_cache_dtype": "fp8",
+    "enable_prefix_caching": false,
+    "speculative_config": {
+      "method": "mtp",
+      "num_speculative_tokens": 2,
+      "index_share_for_mtp_iteration": true
+    }
+  },
+  "startup": {
+    "model_load_gib": 35.46,
+    "model_load_sec": 42.909,
+    "online_quantization_sec": 10.95,
+    "graph_capture_sec": 11,
+    "graph_capture_gib": 1.88,
+    "gpu_free_memory_gib": "78.41/79.18",
+    "desired_gpu_memory_utilization_gib": 74.43,
+    "consumed_gpu_memory_gib": 36.53,
+    "peak_activation_gib": 3.83
+  },
+  "kv_cache": {
+    "gpu_kv_cache_tokens": 2311472,
+    "max_concurrency_at_131072_tokens": 17.64
+  },
+  "serving_window": {
+    "admission_waves_observed": 1,
+    "waiting_queue_peak": 14,
+    "peak_prompt_throughput_tps": 45194.0,
+    "peak_generation_throughput_tps": 1194.1,
+    "finished_requests_after_bench": 19,
+    "note": "Bench fast_probe sends 2 excluded warmups + 16 C16 + 5 quality = 23 requests; runtime counters show 1 finished probe before bench and 19 finished by 04:42:15Z."
+  }
+}

@@ -1,4 +1,11 @@
-"""Prepare Qwen4-35B-A3B 128K thinking cold-prefix Roofline-90 deliverables offline."""
+"""Prepare Qwen4-35B-A3B 128K thinking cold-prefix Roofline-90 deliverables offline.
+
+Iteration 1 of loop qwen4-35b-a3b-128k-roofline90-r10 planned a 2xH100 TP1xDP2
+experiment, but all five 2xH100 submissions failed in infrastructure (four nodes
+reported NVIDIA driver 12080 incompatible with the torch cu13.2 image; one hit
+REPLICA_SUBMIT_FAILED). The measured contingency configuration is 1xH100
+TP1xDP1 with the unchanged recipe c72adc18 and max_num_batched_tokens=32768.
+"""
 
 from __future__ import annotations
 
@@ -31,7 +38,7 @@ ROOFLINE_MAX_COLD_START_SEC = 1200
 
 
 def build_recipe_config() -> dict[str, Any]:
-    """Return the measured 2x H100 TP2 FP8-KV MTP2 Roofline-90 serving config."""
+    """Return the measured 1x H100 TP1xDP1 FP8-KV MTP2 Roofline-90 fallback config."""
     return {
         "schema": "rsi-cookbook.vllm-serving-config/v2",
         "task": TASK_NAME,
@@ -43,19 +50,19 @@ def build_recipe_config() -> dict[str, Any]:
         "model_download_source": "huggingface",
         "prefetch_base_model": True,
         "image": VLLM_IMAGE,
-        "gpus": 2,
+        "gpus": 1,
         "gpu_type": "H100",
-        "tensor_parallel_size": 2,
+        "tensor_parallel_size": 1,
         "data_parallel_size": 1,
         "max_model_len": 131072,
-        "max_num_batched_tokens": 131072,
+        "max_num_batched_tokens": 32768,
         "max_num_seqs": 64,
         "gpu_memory_utilization": 0.94,
         "kv_cache_dtype": "fp8",
         "engine_args": {
             "enforce_eager": False,
             "max_num_seqs": 64,
-            "max_num_batched_tokens": 131072,
+            "max_num_batched_tokens": 32768,
             "quantization": "fp8_per_block",
             "kv_cache_dtype": "fp8",
             "language_model_only": True,
@@ -92,7 +99,8 @@ def build_recipe_config() -> dict[str, Any]:
             "--compilation-config {\"mode\": 0, \"cudagraph_mode\": \"FULL_DECODE_ONLY\"}",
         ],
         "job_param_overrides": {
-            "max_num_batched_tokens": "recipe default 32768 overridden to 131072 via Inference Job params.max_num_batched_tokens (iteration 2)",
+            "max_num_batched_tokens": "recipe default 32768 used unchanged in the measured 1xH100 TP1xDP1 fallback (r10 iteration 1)",
+            "infra_deviation": "planned 2xH100 TP1xDP2 could not be measured: 5/5 2xH100 submissions failed (4x node NVIDIA driver 12080 incompatible with torch cu13.2, 1x REPLICA_SUBMIT_FAILED); all failed attempts cost $0 and were cleaned up",
         },
     }
 
@@ -109,7 +117,7 @@ def build_probe_chat() -> dict[str, Any]:
         "Compute the sum of amount values for category alpha and finish with `FINAL_ANSWER: <integer>`."
     )
     return {
-        "model": "YOUR_WORKSPACE_ID/cookbook-qwen4-35b-a3b-128k-roofline90-r8-i2",
+        "model": "YOUR_WORKSPACE_ID/cookbook-qwen4-35b-a3b-128k-roofline90-r10-i1-1xh100-fb",
         "temperature": 0,
         "seed": 17,
         "max_tokens": 2048,
@@ -127,12 +135,12 @@ def build_probe_chat() -> dict[str, Any]:
 
 
 def build_inference_job() -> dict[str, Any]:
-    """Return the validated 2x H100 TP2 inference JobSpec envelope."""
+    """Return the validated 1x H100 TP1xDP1 inference JobSpec envelope (measured fallback)."""
     return {
         "spec": {
             "schema": "envloop.job/v2",
             "type": "inference",
-            "name": "cookbook-qwen4-35b-a3b-128k-roofline90-r8-i2",
+            "name": "cookbook-qwen4-35b-a3b-128k-roofline90-r10-i1-1xh100-fb",
             "runner": RUNNER,
             "recipe": CANDIDATE_RECIPE,
             "params": {
@@ -140,9 +148,9 @@ def build_inference_job() -> dict[str, Any]:
                 "model_download_source": "huggingface",
                 "prefetch_base_model": True,
                 "max_model_len": 131072,
-                "tensor_parallel_size": 2,
+                "tensor_parallel_size": 1,
                 "data_parallel_size": 1,
-                "max_num_batched_tokens": 131072,
+                "max_num_batched_tokens": 32768,
                 "max_num_seqs": 64,
                 "gpu_memory_utilization": 0.94,
                 "enforce_eager": False,
@@ -152,7 +160,7 @@ def build_inference_job() -> dict[str, Any]:
                 "kv_cache_dtype": "fp8",
             },
             "resources": {
-                "gpus": 2,
+                "gpus": 1,
                 "gpu_type": "H100",
                 "cpus": 16,
                 "memory_mb": 196608,
@@ -165,7 +173,7 @@ def build_inference_job() -> dict[str, Any]:
                 "scale_to_zero_after_seconds": 300,
             },
             "budget": {
-                "max_cost_usd": 10,
+                "max_cost_usd": 8,
             },
         }
     }
@@ -177,7 +185,7 @@ def build_bench_job() -> dict[str, Any]:
         "spec": {
             "schema": "envloop.job/v2",
             "type": "bench",
-            "name": "cookbook-qwen4-35b-a3b-128k-roofline90-r8-i2-fast",
+            "name": "cookbook-qwen4-35b-a3b-128k-roofline90-r10-i1-fast-fb",
             "runner": RUNNER,
             "recipe": BENCH_RECIPE,
             "resources": {
@@ -188,7 +196,7 @@ def build_bench_job() -> dict[str, Any]:
             },
             "params": {
                 "endpoint": "/v1/jobs/INFERENCE_JOB_ID/inference",
-                "model": "YOUR_WORKSPACE_ID/cookbook-qwen4-35b-a3b-128k-roofline90-r8-i2",
+                "model": "YOUR_WORKSPACE_ID/cookbook-qwen4-35b-a3b-128k-roofline90-r10-i1-1xh100-fb",
                 "stage": "fast_probe",
                 "mode": "dev",
             },
@@ -222,7 +230,8 @@ def main() -> None:
                     "base_recipe": BASE_RECIPE,
                     "candidate_recipe": "envloop://recipes/" + CANDIDATE_RECIPE,
                     "hardware_envelope": {"max_gpus": 2, "allowed_gpu_types": ["H100"], "max_replicas": 1},
-                    "candidate_hardware": {"gpus": 2, "gpu_type": "H100", "tensor_parallel_size": 2, "data_parallel_size": 1},
+                    "candidate_hardware": {"gpus": 1, "gpu_type": "H100", "tensor_parallel_size": 1, "data_parallel_size": 1},
+                    "planned_hardware": {"gpus": 2, "gpu_type": "H100", "tensor_parallel_size": 1, "data_parallel_size": 2, "executed": False, "note": "5/5 2xH100 submissions failed in infrastructure (4x NVIDIA driver 12080, 1x REPLICA_SUBMIT_FAILED); measured config is the 1xH100 TP1xDP1 contingency"},
                     "context_window": 131072,
                     "thinking": True,
                     "cold_prefix": True,
@@ -251,21 +260,23 @@ def main() -> None:
                     },
                     "measured_reference": {
                         "stage": "fast_probe",
-                        "aggregate_output_tps_c16_min": 472.96081176006044,
-                        "throughput_per_gpu_dollar": 30.35691988190375,
-                        "tps_per_gpu": 236.48040588003022,
-                        "ttft_p95_sec": 31.209156274795532,
+                        "aggregate_output_tps_c16_min": 443.2450310368218,
+                        "throughput_per_gpu_dollar": 56.89923376595915,
+                        "tps_per_gpu": 443.2450310368218,
+                        "ttft_p95_sec": 39.30306434631348,
                         "c1_output_tps": None,
-                        "cold_start_ready_sec": 533.747318,
+                        "cold_start_ready_sec": 2002.873392,
+                        "cold_start_ready_sec_scheduled_to_ready": 1142.923237,
                         "quality_dev_pass_rate": 1.0,
                         "gates_passed": False,
                         "gate_failures": [
-                            "aggregate_output_tps_c16_min 472.961 < 2779.2501",
-                            "ttft_p95_sec 31.209 > 4.2017",
-                            "throughput_per_gpu_dollar 30.357 < 178.3858",
+                            "aggregate_output_tps_c16_min 443.245 < 2779.2501",
+                            "ttft_p95_sec 39.303 > 4.2017",
+                            "throughput_per_gpu_dollar 56.899 < 178.3858",
+                            "cold_start_ready_sec 2002.873 > 1200 (includes 14.3m scheduling queue; 1142.923s scheduled-to-ready)",
                             "c1_output_tps not evaluated in stage1 fast_probe",
                         ],
-                        "note": "Best honest 2xH100 TP2 measurement reaches ~17% of the Roofline-90 target; cold 128K prefill dominates wall time.",
+                        "note": "Measured contingency 1xH100 TP1xDP1 fallback (recipe c72adc18, 32768 batched) because planned 2xH100 TP1xDP2 could not start on the 2xH100 pool; 56.90 TPS/($/hr) is 31.9% of the Roofline-90 target and cold 16x long prefill dominates wall time.",
                     },
                 },
                 indent=2,
