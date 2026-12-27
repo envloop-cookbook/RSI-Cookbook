@@ -1,0 +1,17 @@
+{
+  "schema": "rsi-cookbook.probe-response/v1",
+  "request_file": "probe-chat.json",
+  "target_model": "YOUR_WORKSPACE_ID/cookbook-qwen4-35b-a3b-128k-roofline90-r11-i1-1xh100-fb2",
+  "finish_reason": "stop",
+  "has_reasoning_content": true,
+  "reasoning_chars": 276,
+  "has_nonempty_final": true,
+  "answer_ok": true,
+  "expected_answer": 600,
+  "usage": {
+    "prompt_tokens": 145,
+    "completion_tokens": 127,
+    "total_tokens": 272
+  },
+  "note": "Sanitized summary of one real post-READY /chat/completions probe through the Inference Job base_url route; request/response IDs removed."
+}

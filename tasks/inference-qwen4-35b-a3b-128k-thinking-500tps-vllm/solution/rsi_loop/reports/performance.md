@@ -1,4 +1,4 @@
-# Qwen4-35B-A3B 128K Thinking Cold-Prefix — Roofline-90 2×H100 TP2 Evaluation
+# Qwen4-35B-A3B 128K Thinking Cold-Prefix — Roofline-90 Evaluations (r8 2×H100 TP2; r11 2×H100 DP2 attempt + 1×H100 contingency)
 
 ## Summary
 
@@ -18,6 +18,102 @@ and **30.36 TPS/$** (iteration 2), i.e. **17.0% of the Roofline-90 target**, wit
 gates failed decisively, Stage 2 full evaluation was skipped per the frozen funnel, and both
 iterations are recorded **reject**. The loop closed on the `stop_failure` recommendation after two
 consecutive iterations without gain, with total spend **$7.047882 of $35.00** and **0 active GPU Jobs**.
+
+## r11 Update (2026-12-27) — Planned 2×H100 DP2 Failures and 1×H100 Contingency
+
+RSI Loop `qwen4-35b-a3b-128k-roofline90-r11` (`layer_inference_serving` v1) planned a single-variable
+parallelism switch from 2×H100 TP2/DP1 to 2×H100 TP1/DP2 on the same immutable recipe
+`c72adc18...`. **All five planned 2×H100 submissions failed during provisioning with
+`REPLICA_SUBMIT_FAILED` (502502) before any worker started**, across unmodified, lean-memory and
+runner-reverted specs, each terminal/DELETED at $0.00. Because no 2×H100 worker ever began, the planned
+configuration has **no measured metric**. The measured run is an explicitly labeled **1×H100 TP1/DP1
+contingency** (`max_num_batched_tokens=32768`) submitted after one 1×H100 attempt at 131072 failed
+KV-cache allocation; it is a substitute, not evidence about the planned 2×H100 DP2 layout.
+
+### Per-iteration metric comparison
+
+| Run | Hardware / layout | Stage | C16 min tok/s | TPS/GPU | TPS/($/hr) | TTFT p95 s | Quality | Long-context exact | Cold start s | Spend | Decision |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| r7 historical | 2×H100 (pre-Roofline-90 recipe) | full 102 req | 499.6036 | 249.8018 | 32.0670 | 27.6028 | 20/20 | 48/48 | 692.24 | — | reject |
+| r8 iter 1 | 2×H100 TP2/DP1 | fast_probe 23 | 497.5018 | 248.7509 | 31.9321 | 31.6461 | 5/5 | 15/16 | 632.0 | $3.672902 | reject |
+| r8 iter 2 | 2×H100 TP2/DP1, batch tokens 131072 | fast_probe 23 | 472.9608 | 236.4804 | 30.3569 | 31.2092 | 5/5 | 16/16 | 533.75 | $3.374980 | reject |
+| r10 contingency | 1×H100 TP1/DP1 | fast_probe 23 | 443.2450 | 443.2450 | 56.8992 | 39.3031 | 5/5 | 16/16 | ~2002.9 | $5.127697 | reject (contingency) |
+| **r11 iter 1** | **2×H100 TP1/DP2 planned: 5 provisioning failures; measured 1×H100 TP1/DP1 contingency** | fast_probe 23 | **438.0387** | **438.0387** | **56.2309** | **39.0074** | 5/5 | 15/16 | **1948.99** | **$5.010279** | **reject (contingency)** |
+| Frozen Roofline-90 gate | 2×H100 target | — | `>= 2779.2501` | secondary | `>= 178.3858` | `<= 4.2017` | `>= 0.85` | all exact | `<= 1200` | <= $10/iter, $35 total | — |
+
+
+r11 iteration 1 measured on the frozen Stage 1 `fast_probe` (2 warmup + 16 C16 + 5 `quality_dev` = 23
+requests) via bench job `job_01MAWBZ9JKE99XD1CH7A7CB984` (`trial_01MAWBZBZEF1XKC58DBBQ8TWTX`, reward `0.438039`) and
+inference job `job_01MAWA0K9X00ERNDQ9GWMF7QSJ`:
+
+| Metric | Value | Roofline-90 gate | Pass |
+| --- | --- | --- | --- |
+| `throughput_per_gpu_dollar` | 56.2309 TPS/($/hr) on 1 GPU | `>= 178.3858` | false |
+| `aggregate_output_tps_c16_min` | 438.0387 tok/s (wall 49.786 s) | `>= 2779.2501` | false |
+| `tps_per_gpu` | 438.0387 tok/s | secondary | — |
+| `ttft_p95_sec` | 39.007 s | `<= 4.2017` | false |
+| `c16_stability_ratio` | 1.0 | in `[0.90, 1.0]` | true |
+| `quality_dev` | 5/5 (1.0) | `>= 0.85` | true |
+| `c1_output_tps` | not evaluated in Stage 1 | `>= 1044.3241` | not evaluated |
+| `cached_tokens` | 0 (21/23 usage entries omitted `prompt_tokens_details`; unique nonces=true, prompt SHA-256=true) | `== 0` | true |
+| `cold_start_ready_sec` | 1948.990 s (`REPLICA_REQUESTED` -> `READY`; from job creation > 1949.0 s) | `<= 1200` | false |
+
+Long-context: 15/16 exact answers with `finish_reason=stop`,
+reasoning content and nonempty final; prompt tokens 65812..123306;
+mean completion 1363 tokens. Stage 1 promotion bar
+`max(best_c16_min × 1.10, 2779.2501) = 2779.2501` was missed by ~6.3×, so the Stage 2
+102-request full evaluation was skipped per protocol and lesson `gl-d27921d392`.
+
+Post-READY real route probe (`probe-chat.json` through the Inference Job base URL): finish_reason
+`stop`, reasoning_content present `True`
+(276 chars), nonempty final `True`, answer_ok
+`True` (`FINAL_ANSWER: 600`), completion tokens 127.
+
+
+> **Note on Stage 1 bench Job metadata:** platform Bench Job `job_01MAWBZ9JKE99XD1CH7A7CB984` / trial `trial_01MAWBZBZEF1XKC58DBBQ8TWTX` is recorded by the platform as `failed` with `ARTIFACT_METADATA_FAILED (500702)` in the `collecting` phase after the trial process exited with code 0. The trial's verified artifact outputs (`evaluation/summary.json`, `reward.txt` = `0.438039`, `evaluation/requests.jsonl`) were retained and are the source of the measurements above; `platform trial.reward` is null because of that metadata error, and the evaluator script's own reward is `0.438039`. This is reported as an evaluation-platform metadata failure, not hidden.
+
+> **Note on long-context termination:** 15/16 C16 long-context requests produced `finish_reason=stop` and exact answers with nonempty final content; one request (`prompt_tokens=106742`) hit `max_tokens=2048` entirely in reasoning (`completion_tokens=2048`, `reasoning_tokens=2048`, empty final content, `answer_ok=false`), which is a real protocol quality/termination failure (zero allowed). Its 2048 completion tokens remain part of the measured output throughput.
+### Cold-start accounting (queue wait vs runtime)
+
+REPLICA_REQUESTED 2026-12-27T17:50:55.067414+00:00 -> first READY 2026-12-27T18:23:24.057358+00:00 = 1948.990s; job created 2026-12-27T17:50:42.988274+00:00 (1961.069s to READY); provider scheduling queue wait 783.792s (REPLICA_REQUESTED -> scheduled 2026-12-27T18:03:58.859483+00:00); runtime scheduled -> READY 1165.198s incl. 936.4s 30.7GB base-weight prefetch and worker startup 159.4s. Frozen gate counts from REPLICA_REQUESTED and fails >1200s due to queue+prefetch.
+
+This follows lesson `gl-6131f54e5b` (report startup from both submission and runtime start): the
+frozen gate uses `REPLICA_REQUESTED -> READY` and fails at 1949.0 s, driven mainly by provider queue
+wait plus the 30.7 GB Hugging Face Xet base-weight prefetch (prefetch is repeated per trial; no
+cross-trial disk cache). The runtime-only scheduled -> READY portion was 1165.198 s (including 936.4 s prefetch and
+159.4 s worker startup), while provider scheduling queue wait was 783.792 s.
+
+### Attempts, budget, cleanup
+
+| Resource | ID | Status / Cleanup | Cost |
+| --- | --- | --- | --- |
+| Inference attempt (planned 2×H100 TP1/DP2) | `job_01MAW6KYDT5FHP5A2NSQ1FQX33` | `failed` (REPLICA_SUBMIT_FAILED 502502, no worker started), `DELETED` | $0.00 |
+| Inference attempt (planned 2×H100 TP1/DP2) | `job_01MAW6VNFEFDD4KPM1047S0PAB` | `failed` (REPLICA_SUBMIT_FAILED 502502, no worker started), `DELETED` | $0.00 |
+| Inference attempt (planned 2×H100 TP1/DP2) | `job_01MAW74GBBBY99WFKXWVB0TM71` | `failed` (REPLICA_SUBMIT_FAILED 502502, no worker started), `DELETED` | $0.00 |
+| Inference attempt (planned 2×H100 TP1/DP2) | `job_01MAW7GTMX45P4JVV3981KM50Q` | `failed` (REPLICA_SUBMIT_FAILED 502502, no worker started), `DELETED` | $0.00 |
+| Inference attempt (planned 2×H100 TP1/DP2) | `job_01MAW7PCS04EP0XAP2XWYFR54V` | `failed` (REPLICA_SUBMIT_FAILED 502502, no worker started), `DELETED` | $0.00 |
+| Inference attempt (1×H100, batch tokens 131072) | `job_01MAW7T047BEB448BNDNKQ5H54` | `failed` during startup: `ValueError: No available memory for the cache blocks` at gpu_memory_utilization=0.94; `cancelled`/`DELETED`, `cleanup_confirmed=true`, cost $0.00 | $0.00 |
+| Inference (measured contingency) | `job_01MAWA0K9X00ERNDQ9GWMF7QSJ` | `cancelled`, `service_status=DELETED`, `cleanup_confirmed=True`, replicas active=0 ready=0 | $4.994812 |
+| Bench fast_probe | `job_01MAWBZ9JKE99XD1CH7A7CB984` | `completed`, reward `0.438039` | $0.015467 |
+| Iteration total | — | within $10 iteration cap / $35 loop cap | **$5.010279** |
+
+Failed attempts were terminal/DELETED with $0.00 billed cost (a failed first trial and an auto-queued
+second trial were both cancelled with `cleanup_confirmed=true`, `billable_seconds=0`). The measured
+1×H100 inference job was stopped immediately after the bench completed (`el job stop`), confirmed
+`cancelled` / `DELETED` / active=0 ready=0, and 0 GPU Jobs remain. The iteration exceeded the protocol
+`per_iter_timeout_sec=2700` because provider scheduling queue waits (up to ~13 min per attempt) and
+~16 min weight prefetch plus startup occurred before measurement; this overrun is recorded honestly
+rather than hidden.
+
+### Verdict for r11
+
+- **Decision: reject.** The only measured run is a 1×H100 contingency at 56.2309 TPS/$ (31.9% of the
+  178.3858 gate) with TTFT p95 39.01 s; throughput/TTFT/cold-start gates fail, Stage 2 skipped.
+- **Planned 2×H100 TP1/DP2 configuration remains unmeasured** because all five submissions failed
+  provisioning (502502). Claiming any gain for DP2 would be fabrication; the substitution is labeled
+  per lesson `gl-32a2cc0fd1`.
+- **Evidence:** `runs/r11-iter1-1xh100-contingency/` plus job ids above and local oracle-verifier
+  `reward-report.json` under `runs/r11-iter1-1xh100-contingency/verifier/`.
 
 ## Roofline-90 Target Derivation (frozen before `rsi_new`)
 
@@ -173,3 +269,4 @@ Iteration 2 evidence: bench artifact bucket
   chunked prefill and CUDA graph trade-offs.
 - Historical r7 run (pre-Roofline-90 full eval):
   [`../runs/iter1-2xh100-tp2-fp8-opt1/README.md`](../runs/iter1-2xh100-tp2-fp8-opt1/README.md).
+- r11 frozen protocol/verifier: `instruction.md`, `environment/protocol.json`, `tests/verify.py`; EnvLoop error reference <https://docs.envloop.ai/reference/errors#502502>; provider queue/prefetch behavior observed in r11 job logs and prior r10 evidence.
