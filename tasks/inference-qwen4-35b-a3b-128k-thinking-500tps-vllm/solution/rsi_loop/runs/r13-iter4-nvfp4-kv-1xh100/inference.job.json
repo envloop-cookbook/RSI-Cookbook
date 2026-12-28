@@ -1,0 +1,42 @@
+{
+  "spec": {
+    "schema": "envloop.job/v2",
+    "type": "inference",
+    "name": "cookbook-qwen4-35b-a3b-128k-roofline90-r13-i4b-nvfp4-1x-a",
+    "runner": "envloop/bash@ea5ba0c6d840267c82c06dbf0111a6a6a6c405a7",
+    "recipe": "rsi-agent/qwen4-35b-a3b-128k-thinking-vllm@595ea56fad1f6fb61b643cd546d03daf587a9ae421f7b56e8e06e0a076f00d06",
+    "params": {
+      "image": "ghcr.io/envloop/envhub-train-infer:py3.14-torch2.14.0-cu13.2-vllm0.36.0rc1.dev217-trl1.18.0-swift4.7.0.dev0-qwen4-20261217-beta1@sha256:4179e228a9da05ba2d40a332d117df3a16f38e8692124dcea7d553eb866d2b6c",
+      "model_download_source": "huggingface",
+      "prefetch_base_model": true,
+      "max_model_len": 131072,
+      "tensor_parallel_size": 1,
+      "data_parallel_size": 1,
+      "max_num_batched_tokens": 32768,
+      "max_num_seqs": 64,
+      "gpu_memory_utilization": 0.94,
+      "enforce_eager": false,
+      "enable_chunked_prefill": true,
+      "enable_prefix_caching": false,
+      "async_scheduling": true,
+      "kv_cache_dtype": "nvfp4",
+      "enable_profiler": false
+    },
+    "resources": {
+      "gpus": 1,
+      "gpu_type": "H100",
+      "cpus": 16,
+      "memory_mb": 196608,
+      "storage_mb": 262144,
+      "shm_mb": 16384
+    },
+    "scaling": {
+      "min_replicas": 1,
+      "max_replicas": 1,
+      "scale_to_zero_after_seconds": 300
+    },
+    "budget": {
+      "max_cost_usd": 6.5
+    }
+  }
+}

@@ -1,0 +1,485 @@
+{
+  "task": "envloop/inference-qwen4-35b-a3b-128k-thinking-500tps-vllm",
+  "mode": "measured_live",
+  "stage": "fast_probe",
+  "status": "succeeded",
+  "evaluation_status": "completed_stage1_gates_failed",
+  "decision": "inconclusive",
+  "model": "Qwen/Qwen4-35B-A3B",
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "recipe": "envloop://recipes/rsi-agent/qwen4-35b-a3b-128k-thinking-vllm@8b32cd6fee64d37181df4389a99aac6202e333d52d3b775f63f4fa775e5c44b8",
+  "latest_loop_slug": "qwen4-35b-a3b-128k-roofline90-r13",
+  "hardware": {
+    "gpus": 1,
+    "gpu_type": "H100",
+    "replicas": 1,
+    "tensor_parallel_size": 1,
+    "data_parallel_size": 1,
+    "note": "1x H100 contingency; frozen target is 2xH100_SXM ($15.58/hr)"
+  },
+  "context_window": 131072,
+  "thinking": true,
+  "cold_prefix": true,
+  "primary_metric": "throughput_per_gpu_dollar",
+  "aggregate_output_tps_c16_min": 476.1000735188524,
+  "aggregate_output_tps_c16_reps": [
+    476.1000735188524
+  ],
+  "c16_mean": 476.1000735188524,
+  "c16_stability_ratio": 1.0,
+  "c16_wall_sec": [
+    48.70404624938965
+  ],
+  "ttft_p95_sec": 38.65103840827942,
+  "c1_output_tps": null,
+  "c4_output_tps": null,
+  "c1_c4_note": "Stage 1 fast_probe (23 requests: 2 warmup + 16 C16 + 5 quality_dev) does not measure C1/C4; Stage 2 full frozen eval (102 requests) requires Stage 1 to clear max(best_c16_min*1.10, 2779.2501) and was skipped.",
+  "cached_tokens": 0,
+  "cached_tokens_unreported_requests": 21,
+  "cached_tokens_note": "Server ran enable_prefix_caching=false; streaming usage omitted prompt_tokens_details on 21/23 requests, so cached_tokens_total is reported as 0; unique 128-bit nonces and unique prompt SHA-256 hashes verified across all requests.",
+  "cold_start_ready_sec": 2080.160362,
+  "cold_start_note": "created 2026-12-28T12:00:09.099096Z -> scheduled 12:15:45.402925Z -> REPLICA_BOOT 12:34:48.845234Z -> READY 12:34:49.259458Z. Full created->READY 2080.16s exceeds 1200s gate; excess is 936.3s scheduler queue wait. Scheduled->READY 1143.86s is within 1200s. Billing started at creation, so queue wait is billed (billable_seconds 2541, cost $5.4989).",
+  "tps_per_gpu": 476.1000735188524,
+  "throughput_per_gpu_dollar": 61.11682586891558,
+  "gpu_hourly_usd": 7.79,
+  "replica_hourly_usd": 7.79,
+  "quality_dev": {
+    "passed": 5,
+    "total": 5,
+    "pass_rate": 1.0,
+    "failed_families": []
+  },
+  "long_context": {
+    "requests": 16,
+    "answer_ok": 16,
+    "finish_stop": 16,
+    "reasoning_observed": 16,
+    "nonempty_final": 16,
+    "prompt_tokens_min": 65769,
+    "prompt_tokens_max": 123233,
+    "mean_completion_tokens": 1449.25,
+    "errors": []
+  },
+  "unique_nonces": true,
+  "unique_prompt_sha256": true,
+  "total_requests": 23,
+  "gate_checks": {
+    "aggregate_output_tps_c16_min": {
+      "pass": false,
+      "value": 476.1000735188524,
+      "threshold": ">= 2779.2501"
+    },
+    "c16_stability_ratio": {
+      "pass": true,
+      "value": 1.0,
+      "threshold": "in [0.90, 1.0]"
+    },
+    "ttft_p95_sec": {
+      "pass": false,
+      "value": 38.65103840827942,
+      "threshold": "<= 4.2017"
+    },
+    "c1_output_tps": {
+      "pass": null,
+      "value": null,
+      "threshold": ">= 1044.3241",
+      "note": "not evaluated in stage1 fast_probe"
+    },
+    "quality_dev_pass_rate": {
+      "pass": true,
+      "value": 1.0,
+      "threshold": ">= 0.85"
+    },
+    "long_context_exact_answer": {
+      "pass": true,
+      "value": "16/16 answer_ok; 16/16 finish_stop",
+      "threshold": "16/16 all"
+    },
+    "cached_tokens": {
+      "pass": true,
+      "value": 0,
+      "unreported_requests": 21,
+      "threshold": "== 0"
+    },
+    "cold_start_ready_sec": {
+      "pass": false,
+      "value": 2080.160362,
+      "threshold": "<= 1200"
+    },
+    "throughput_per_gpu_dollar": {
+      "pass": false,
+      "value": 61.11682586891558,
+      "threshold": ">= 178.3858"
+    }
+  },
+  "gates_passed": false,
+  "gate_failures": [
+    "aggregate_output_tps_c16_min 476.1001 < 2779.2501",
+    "ttft_p95_sec 38.6510 > 4.2017",
+    "throughput_per_gpu_dollar 61.1168 < 178.3858",
+    "c1_output_tps not evaluated in stage1 fast_probe",
+    "cold_start_ready_sec 2080.16 > 1200"
+  ],
+  "roofline_basis": {
+    "tool": "/usr/local/bin/envloop-roofline --preset qwen4-35b-a3b --gpu H100_SXM --num-gpus 2 --gpu-hourly-usd 7.79 --batch-size 16 --prompt-len 96209 --output-len 1390 --target-ratio 0.90 --acceptance-basis",
+    "hardware": {
+      "gpu_type": "H100_SXM",
+      "num_gpus": 2,
+      "gpu_hourly_usd": 7.79,
+      "hourly_cost_usd": 15.58
+    },
+    "workload": {
+      "batch_size": 16,
+      "prompt_len": 96209,
+      "output_len": 1390,
+      "weight_dtype": "bf16",
+      "kv_dtype": "bf16",
+      "mtp_speculative_tokens": 0
+    },
+    "ideal_tps_per_gpu_dollar": 198.2064,
+    "target_ratio": 0.9,
+    "target_tps_per_gpu_dollar": 178.3858,
+    "target_tps_total": 2779.2501,
+    "target_tps_per_gpu": 1389.6251,
+    "prefill_time_bound_sec": 3.7815407,
+    "decode_step_time_bound_ms": 5.181254,
+    "eval_window_bound_sec": 10.983483,
+    "fits_vram": true,
+    "weights_gb": 68.8495,
+    "kv_cache_gb": 36.9855,
+    "vram_capacity_gb": 160.0,
+    "trust_levels": {
+      "params_and_memory": "EXACT",
+      "decode_flops_and_bytes": "EXACT",
+      "ideal_bounds": "BOUND",
+      "target_from_ideal": "BOUND"
+    },
+    "batch1_roofline": {
+      "ideal_tps_per_gpu_dollar": 74.4775,
+      "target_tps_total": 1044.3241,
+      "prefill_time_bound_sec": 0.2363463,
+      "decode_step_time_bound_ms": 0.8618015,
+      "eval_window_bound_sec": 1.4342503,
+      "vram_fits": true
+    },
+    "gate_formulas": {
+      "throughput_per_gpu_dollar_min": "0.90 * ideal_tps_per_gpu_dollar(batch=16) = 0.90 * 198.2064 = 178.3858",
+      "aggregate_output_tps_c16_min": "0.90 * ideal_tps_total(batch=16) = 0.90 * 3088.0557 = 2779.2501 (= target_tps_per_gpu_dollar * $15.58/hr)",
+      "ttft_p95_sec_max": "prefill_time_bound_sec(batch=16) / 0.90 = 3.7815407 / 0.90 = 4.2017",
+      "c1_output_tps_min": "0.90 * ideal_tps_total(batch=1) = 0.90 * 1160.3601 = 1044.3241"
+    }
+  },
+  "budget_policy": {
+    "total_budget_usd": 20.0,
+    "loop_budget_usd": 20.0,
+    "max_iter_cost_usd": 7.0,
+    "total_wall_clock_sec": 10800,
+    "per_iter_timeout_sec": 2700,
+    "inference_job_max_wall_sec": 2400,
+    "inference_job_idle_stop_sec": 300,
+    "parallel_fast_probe_beam": 2,
+    "require_preflight_capacity_check": true,
+    "require_post_threshold_ablation": true
+  },
+  "budget_compliance": {
+    "iteration_inference_jobs_cost_usd": 5.4989,
+    "iteration_bench_jobs_cost_usd": 0.0136,
+    "iteration_total_cost_usd": 8.061403,
+    "cumulative_loop_cost_usd": 8.061403,
+    "loop_budget_usd": 20.0,
+    "within_max_iter_cost_usd": false,
+    "within_loop_budget_usd": true,
+    "note": "Iteration 1 exceeded the $7 iteration cap because job V was billed from creation including 936.3s scheduler queue wait plus 1143.9s startup ($5.4989) and an earlier placement candidate cost $2.548903; all r13 spend still stayed within the $20 loop budget."
+  },
+  "jobs": {
+    "inference_job_id": "job_01MAY8BDCG4DZGRQ1T9A9NT3FY",
+    "bench_job_id": "job_01MAYAJ8ZXK3NQFX6CMFWTKJXG",
+    "fast_probe_bench_job_id": "job_01MAYAJ8ZXK3NQFX6CMFWTKJXG",
+    "bench_trial_id": "trial_01MAYAJATQ607QDBXA479CBTR3"
+  },
+  "cleanup": {
+    "stop_requested_at": "2026-12-28T12:41:00Z (approx; el job stop issued after probes and bench finished)",
+    "inference_job_final_status": "cancelled",
+    "service_status": "DELETED",
+    "cleanup_confirmed": true,
+    "replicas": {
+      "active": 0,
+      "ready": 0
+    },
+    "finished_at": "2026-12-28T12:44:12.920814Z",
+    "billable_seconds": 2541,
+    "active_gpu_jobs_remaining": 0,
+    "limit_check": "el limit get: budget available 28.032847, reserved 0.000000, spent 191.967153, gpus_in_use 0; el job list --type inference: all r13 jobs terminal DELETED cleanup_confirmed=true active=0",
+    "bench_job_status": "completed, cleanup confirmed, sandbox_usd $0.0136"
+  },
+  "evidence_scope": "Real torch-profiler breakdown + frozen Stage 1 fast_probe (23 requests) on 1xH100 TP1xDP1 fp8 baseline (max_num_batched_tokens=32768, MTP-2, FP8 blockwise, FP8 KV, Engram CPU offload, eager compile mode 0, FULL_DECODE_ONLY); profiling/profile recipe observability-only; throughput claims from separate uninstrumented bench job. 61.1168 TPS/($/hr) is 1xH100 contingency and not a 2xH100 pass.",
+  "parameter_diff": [
+    "enable_profiler: false -> true (observability-only recipe 8b32; engine args identical to baseline c72adc18)",
+    "gpus: 2 -> 1 (1x H100 contingency; 2x placements failed before READY)",
+    "tensor_parallel_size: 2 -> 1; data_parallel_size: 1 -> 1 (1x H100 TP1xDP1 contingency)",
+    "max_num_batched_tokens: 32768 -> 32768 (unchanged)",
+    "max_num_seqs: 64 -> 64 (unchanged)",
+    "gpu_memory_utilization: 0.94 -> 0.94 (unchanged)",
+    "kv_cache_dtype: fp8 -> fp8 (unchanged)",
+    "engram_config.cpu_offload: true -> true (unchanged)",
+    "speculative_config.num_speculative_tokens: 2 -> 2 (unchanged)",
+    "compilation_config.mode: 0 -> 0 (unchanged)",
+    "compilation_config.cudagraph_mode: FULL_DECODE_ONLY -> FULL_DECODE_ONLY (unchanged)"
+  ],
+  "profile_summary": {
+    "single_request": {
+      "prompt_tokens": 99793,
+      "completion_tokens": 64,
+      "client_elapsed_sec": 3.7991,
+      "client_ttft_sec": 3.5666,
+      "gpu_kernel_ms": 2599.557,
+      "cuda_memcpy_ms": 3.77,
+      "component_pct_gpu_kernel": {
+        "MOE": 48.41,
+        "FULL_ATTN": 24.1,
+        "GDN": 14.25,
+        "OTHER": 12.54,
+        "ENGRAM": 0.69
+      },
+      "prefill_kernel_ms": 2326.822,
+      "prefill_share_of_gpu_kernel_pct": 89.51,
+      "prefill_component_pct": {
+        "MOE": 48.47,
+        "FULL_ATTN": 26.45,
+        "GDN": 14.93,
+        "OTHER": 9.4,
+        "ENGRAM": 0.75
+      },
+      "decode_kernel_ms": 272.734,
+      "decode_share_of_gpu_kernel_pct": 10.49,
+      "decode_component_pct": {
+        "MOE": 47.88,
+        "OTHER": 39.37,
+        "GDN": 8.47,
+        "FULL_ATTN": 4.11,
+        "ENGRAM": 0.18
+      },
+      "server_phase_ms": {
+        "queue_time": 0.08,
+        "prefill_time": 2436.81,
+        "decode_time": 233.17,
+        "inference_time": 2669.99,
+        "ttft": 2477.13,
+        "inter_token_latency": 8.64
+      },
+      "engram": {
+        "gpu_kernel_ms": 17.953,
+        "kernel_count": 168,
+        "scope_wall_ms": 19.521,
+        "prefetch_scope_ms": 4.789,
+        "explicit_h2d_d2h_bytes": 0,
+        "explicit_h2d_d2h_ms": 0.0,
+        "cpu_runtime_ms": 5.904,
+        "cpu_sync_wait_ms": 0.019,
+        "cpu_memcpy_api_ms": 0.647
+      },
+      "python_runtime": {
+        "cpu_runtime_ms": 1436.369,
+        "cpu_launch_ms": 1423.615,
+        "cpu_sync_ms": 0.019,
+        "runtime_events": 15573,
+        "cpu_op_ms": 4191.41,
+        "forward_wall_ms": 4730.83,
+        "forward_count": 16
+      }
+    },
+    "c16": {
+      "requests": 16,
+      "max_tokens_profiled": 32,
+      "prompt_tokens_total": 1522381,
+      "prompt_tokens_min": 63366,
+      "prompt_tokens_max": 120921,
+      "client_wall_sec": 38.7221,
+      "client_ttft_sec": {
+        "min": 4.8576,
+        "mean": 20.3595,
+        "p50": 18.9072,
+        "p95": 37.3589,
+        "max": 37.3589
+      },
+      "gpu_kernel_ms": 36688.11,
+      "cuda_memcpy_ms": 40.194,
+      "component_pct_gpu_kernel": {
+        "MOE": 46.71,
+        "FULL_ATTN": 25.66,
+        "GDN": 17.57,
+        "OTHER": 9.33,
+        "ENGRAM": 0.73
+      },
+      "prefill_kernel_ms": 36510.008,
+      "prefill_share_of_gpu_kernel_pct": 99.51,
+      "prefill_component_pct": {
+        "MOE": 46.72,
+        "FULL_ATTN": 25.77,
+        "GDN": 17.61,
+        "OTHER": 9.16,
+        "ENGRAM": 0.73
+      },
+      "decode_kernel_ms": 178.101,
+      "decode_share_of_gpu_kernel_pct": 0.49,
+      "decode_component_pct": {
+        "MOE": 44.21,
+        "OTHER": 42.5,
+        "GDN": 8.34,
+        "FULL_ATTN": 4.8,
+        "ENGRAM": 0.15
+      },
+      "top_prefill_kernels_ms": {
+        "qsa_sparse_paged_gqa_splitk_kernel": 6574.74,
+        "moe_scale_1x128_kernel": 6396.4,
+        "gdn_cutlass_3x_gemm_fp8_blockwise": 2723.92,
+        "moe_deep_gemm_1024x2048": 2399.25,
+        "other_hc_combine_norm_kernel": 2297.9,
+        "moe_router_hc_up_gate_mix_triton": 2035.63,
+        "moe_deep_gemm_2048x512": 1862.53,
+        "moe_expandInputRowsKernel": 1394.5,
+        "moe_finalizeMoeRoutingKernel": 1051.67,
+        "qsa_mqa_paged_prefill_kernel": 822.9,
+        "indexer_FilteredTopKUnifiedKernel": 803.35,
+        "other_nvjet": 794.73
+      },
+      "server_phase_ms": {
+        "queue_time_mean": 14576.81,
+        "prefill_time_mean": 3797.05,
+        "decode_time_mean": 8795.15,
+        "inference_time_mean": 12592.2,
+        "ttft_mean": 18824.57,
+        "inter_token_latency_mean": 648.49,
+        "request_time_per_output_token_mean": 283.71,
+        "counters": {
+          "prompt_tokens": 1522381,
+          "generation_tokens": 512,
+          "requests": 16,
+          "preemptions": 0,
+          "prefix_cache_queries": 0,
+          "prefix_cache_hits": 0
+        }
+      },
+      "queue_share_of_ttft_pct": 77.45,
+      "prefill_share_of_ttft_pct": 20.17,
+      "engram": {
+        "gpu_kernel_ms": 268.496,
+        "kernel_count": 485,
+        "details_gpu_ms": {
+          "ENGRAM_LOOKUP": 103.959,
+          "ENGRAM": 164.076,
+          "ENGRAM_IDS": 0.462
+        },
+        "scope_wall_ms": 976.676,
+        "prefetch_scope_ms": 50.949,
+        "explicit_h2d_d2h_bytes": 0,
+        "explicit_h2d_d2h_ms": 0.0,
+        "cpu_runtime_ms": 132.071,
+        "cpu_sync_wait_ms": 0.198,
+        "cpu_memcpy_api_ms": 12.256
+      },
+      "python_runtime": {
+        "cpu_runtime_ms": 26100.158,
+        "cpu_launch_ms": 25981.297,
+        "cpu_sync_ms": 0.198,
+        "memcpy_api_ms": 29.388,
+        "runtime_events": 208964,
+        "cpu_op_ms": 47595.92,
+        "forward_wall_ms": 70127.45,
+        "forward_count": 188,
+        "graph_replays_decode": 269,
+        "graph_wall_ms_decode": 485.82,
+        "graph_launch_ms_decode": 94.58
+      }
+    }
+  },
+  "monitor_metrics_summary": {
+    "source": "GET /v1/jobs/job_01MAY8BDCG4DZGRQ1T9A9NT3FY/monitor/metrics?bucket_seconds=30 (raw work/probe-v/platform_monitor_metrics.json, summary work/probe-v/monitor_summary.json; 43 compute buckets, 6 app scrapes, request_metrics_available=false)",
+    "compute_window": {
+      "start": 1798459213.274964,
+      "end": 1798461521.305598,
+      "bucket_seconds": 30,
+      "gpu_utilization_percent": {
+        "min": 0.0,
+        "mean": 4.65,
+        "max": 100.0,
+        "nonzero_buckets": 2,
+        "nonzero_mean": 100.0
+      },
+      "sm_utilization_percent": {
+        "min": 0.0,
+        "mean": 1.46,
+        "max": 25.14
+      },
+      "tensor_core_utilization_percent": {
+        "min": 0.0,
+        "mean": 0.3,
+        "max": 5.2
+      },
+      "memory_activity_percent": {
+        "min": 0.0,
+        "mean": 2.56,
+        "max": 55.0
+      },
+      "dram_bandwidth_utilization_percent": {
+        "min": 0.0005,
+        "mean": 0.64,
+        "max": 10.83
+      },
+      "vram_used_mib": {
+        "min": 480.0,
+        "mean": 19217.79,
+        "max": 79740.375,
+        "total_mib": 81559.0,
+        "max_percent": 97.77
+      },
+      "power_watts": {
+        "min": 70.94,
+        "mean": 90.97,
+        "max": 258.98
+      },
+      "temperature_celsius": {
+        "min": 26.0,
+        "mean": 27.4,
+        "max": 39.0
+      },
+      "sm_clock_mhz": {
+        "min": 345.0,
+        "mean": 801.28,
+        "max": 1980.0
+      },
+      "cpu_utilization_percent": {
+        "min": 2.33,
+        "mean": 5.48,
+        "max": 22.64
+      },
+      "host_memory_percent": {
+        "min": 2.64,
+        "mean": 9.35,
+        "max": 27.63
+      },
+      "pcie_rx_mib_per_sec": {
+        "min": 0.41,
+        "mean": 2.23,
+        "max": 36.5
+      },
+      "pcie_tx_mib_per_sec": {
+        "min": 0.56,
+        "mean": 1.54,
+        "max": 12.07
+      },
+      "nvlink_rx_tx": 0.0,
+      "app_scrapes": {
+        "prompt_tokens_per_second_max": 10436.34,
+        "generation_tokens_per_second_max": 7.04,
+        "request_success_total_last": 19,
+        "preemptions_total": 0,
+        "prefix_cache_queries_total": 0,
+        "prefix_cache_hits_total": 0,
+        "requests_running": 0,
+        "requests_waiting": 0
+      }
+    },
+    "note": "30s monitor buckets span the full 21-min job including prefetch/load/probe windows; GPU util 100% in only 2 buckets and SM util max 25% in sampled buckets, consistent with profiler findings of memory-bound/sparse SMs and short bursts; VRAM peak 97.77% shows 80GB near-limit under gpu_memory_utilization=0.94. App scrapes cover warmup/single/C16 probes (19 requests total) and confirm zero preemptions and zero prefix cache hits."
+  }
+}

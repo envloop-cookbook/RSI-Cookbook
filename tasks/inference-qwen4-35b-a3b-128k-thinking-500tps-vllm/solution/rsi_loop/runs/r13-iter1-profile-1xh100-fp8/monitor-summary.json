@@ -1,0 +1,89 @@
+{
+  "source": "GET /v1/jobs/job_01MAY8BDCG4DZGRQ1T9A9NT3FY/monitor/metrics?bucket_seconds=30 (raw work/probe-v/platform_monitor_metrics.json, summary work/probe-v/monitor_summary.json; 43 compute buckets, 6 app scrapes, request_metrics_available=false)",
+  "compute_window": {
+    "start": 1798459213.274964,
+    "end": 1798461521.305598,
+    "bucket_seconds": 30,
+    "gpu_utilization_percent": {
+      "min": 0.0,
+      "mean": 4.65,
+      "max": 100.0,
+      "nonzero_buckets": 2,
+      "nonzero_mean": 100.0
+    },
+    "sm_utilization_percent": {
+      "min": 0.0,
+      "mean": 1.46,
+      "max": 25.14
+    },
+    "tensor_core_utilization_percent": {
+      "min": 0.0,
+      "mean": 0.3,
+      "max": 5.2
+    },
+    "memory_activity_percent": {
+      "min": 0.0,
+      "mean": 2.56,
+      "max": 55.0
+    },
+    "dram_bandwidth_utilization_percent": {
+      "min": 0.0005,
+      "mean": 0.64,
+      "max": 10.83
+    },
+    "vram_used_mib": {
+      "min": 480.0,
+      "mean": 19217.79,
+      "max": 79740.375,
+      "total_mib": 81559.0,
+      "max_percent": 97.77
+    },
+    "power_watts": {
+      "min": 70.94,
+      "mean": 90.97,
+      "max": 258.98
+    },
+    "temperature_celsius": {
+      "min": 26.0,
+      "mean": 27.4,
+      "max": 39.0
+    },
+    "sm_clock_mhz": {
+      "min": 345.0,
+      "mean": 801.28,
+      "max": 1980.0
+    },
+    "cpu_utilization_percent": {
+      "min": 2.33,
+      "mean": 5.48,
+      "max": 22.64
+    },
+    "host_memory_percent": {
+      "min": 2.64,
+      "mean": 9.35,
+      "max": 27.63
+    },
+    "pcie_rx_mib_per_sec": {
+      "min": 0.41,
+      "mean": 2.23,
+      "max": 36.5
+    },
+    "pcie_tx_mib_per_sec": {
+      "min": 0.56,
+      "mean": 1.54,
+      "max": 12.07
+    },
+    "nvlink_rx_tx": 0.0,
+    "app_scrapes": {
+      "prompt_tokens_per_second_max": 10436.34,
+      "generation_tokens_per_second_max": 7.04,
+      "request_success_total_last": 19,
+      "preemptions_total": 0,
+      "prefix_cache_queries_total": 0,
+      "prefix_cache_hits_total": 0,
+      "requests_running": 0,
+      "requests_waiting": 0
+    }
+  },
+  "note": "30s monitor buckets span the full 21-min job including prefetch/load/probe windows; GPU util 100% in only 2 buckets and SM util max 25% in sampled buckets, consistent with profiler findings of memory-bound/sparse SMs and short bursts; VRAM peak 97.77% shows 80GB near-limit under gpu_memory_utilization=0.94. App scrapes cover warmup/single/C16 probes (19 requests total) and confirm zero preemptions and zero prefix cache hits."
+}

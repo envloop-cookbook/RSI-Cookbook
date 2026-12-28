@@ -1,0 +1,20 @@
+{
+  "source": "platform /v1/jobs/job_01MAYF2SSTQXHF3D4H0Y5S11M4/monitor/metrics?bucket_seconds=30",
+  "compute_available": true,
+  "series_count": 69,
+  "buckets": 27,
+  "request_metrics_available": false,
+  "gpu_sm_utilization_percent_max": 97.2764322241544,
+  "gpu_tensor_core_utilization_percent_max": 22.959123638553038,
+  "gpu_dram_bandwidth_utilization_percent_max": 48.2815417283096,
+  "gpu_vram_used_mib_max": 76900.5625,
+  "gpu_vram_total_mib": 81559,
+  "gpu_pcie_rx_mib_per_sec_max": 1299.12109375,
+  "gpu_pcie_tx_mib_per_sec_max": 153.564453125,
+  "gpu_power_watts_max": 348.496,
+  "vllm_request_success_total_max": 23,
+  "vllm_request_queue_time_seconds_p99_max": 49.400000000000006,
+  "vllm_request_prefill_time_seconds_p99_max": 9.925,
+  "vllm_request_decode_time_seconds_p99_max": 59.400000000000006,
+  "vllm_prefix_cache_hits_total_max": 0
+}

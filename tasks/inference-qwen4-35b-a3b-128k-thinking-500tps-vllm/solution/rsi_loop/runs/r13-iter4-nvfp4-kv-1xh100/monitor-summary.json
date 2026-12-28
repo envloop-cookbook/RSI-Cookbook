@@ -1,0 +1,68 @@
+{
+  "source": "GET /v1/jobs/job_01MAYNXQGCBJNQTC2WHBQFR8S9/monitor/metrics?bucket_seconds=30 (raw work/platform_monitor_metrics.json, summary work/monitor_summary.json; 69 series, 27 compute buckets sampled, provider sls, status ready, available true, truncated false, request_metrics_available false)",
+  "compute_window": {
+    "start": 1798473443.962836,
+    "end": 1798474465.10669,
+    "bucket_seconds": 30,
+    "gpu_utilization_percent_max": 96.5373169412843,
+    "sm_utilization_percent": {
+      "min": 0.0,
+      "mean": 10.459984592882243,
+      "max": 96.5373169412843,
+      "nonzero_buckets": 9,
+      "nonzero_mean": 31.37995377864673
+    },
+    "tensor_core_utilization_percent": {
+      "min": 0.0,
+      "mean": 1.8409895489027552,
+      "max": 19.26817733299938
+    },
+    "dram_bandwidth_utilization_percent": {
+      "min": 0.00091114510783159,
+      "mean": 5.462598490690078,
+      "max": 50.24424168216479
+    },
+    "vram_used_mib": {
+      "min": 487.75,
+      "mean": 53492.59027777778,
+      "max": 77034.5625,
+      "total_mib": 81559.0,
+      "max_percent": 94.45255888375287
+    },
+    "gpu_cache_usage_perc": {
+      "min": 0.0,
+      "mean": 0.046219646799137495,
+      "max": 0.451655629139,
+      "nonzero_buckets": 3
+    },
+    "power_watts": {
+      "min": 46.077,
+      "mean": 113.15225925925925,
+      "max": 345.578
+    },
+    "pcie_rx_mib_per_sec": {
+      "min": 0.349609375,
+      "mean": 2.9545355902777777,
+      "max": 40.064453125
+    },
+    "pcie_tx_mib_per_sec": {
+      "min": 0.4580078125,
+      "mean": 2.263744212962963,
+      "max": 16.66796875
+    },
+    "cpu_utilization_percent": {
+      "min": 0.8397396754815878,
+      "mean": 2.987006822334639,
+      "max": 13.393125960669972
+    },
+    "num_preemptions_total": 0,
+    "prefix_cache_hits_total": 0,
+    "prefix_cache_queries_total": 0,
+    "prompt_tokens_total_last": 1682406.0,
+    "generation_tokens_total_last": 23585.0,
+    "request_success_total_last": 23.0,
+    "generation_tokens_per_second_max": 361.74572729675583,
+    "time_to_first_token_seconds_p99_max": 79.6
+  },
+  "note": "Monitor 30s buckets cover inference job creation through deletion; app scrape series have fewer points (request_metrics_available=false). Compute series confirm GPU activity bursts (SM max 96.54%, DRAM max 50.24%, power max 345.58W), VRAM peak 77,034.6 MiB / 81,559 MiB = 94.45%, zero preemptions, zero prefix cache hits, and 23 successful requests with 1,682,406 prompt tokens and 23,585 generation tokens. Per-request app series are incomplete (request_metrics_available=false) and are not used as primary throughput evidence; primary evidence is the independent frozen Bench Job."
+}

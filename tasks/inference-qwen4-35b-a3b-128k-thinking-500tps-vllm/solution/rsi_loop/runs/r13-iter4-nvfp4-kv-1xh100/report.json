@@ -1,0 +1,311 @@
+{
+  "task": "envloop/inference-qwen4-35b-a3b-128k-thinking-500tps-vllm",
+  "mode": "measured_live",
+  "stage": "fast_probe",
+  "status": "succeeded",
+  "evaluation_status": "completed_stage1_gates_failed",
+  "decision": "reject",
+  "model": "Qwen/Qwen4-35B-A3B",
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "recipe": "envloop://recipes/rsi-agent/qwen4-35b-a3b-128k-thinking-vllm@595ea56fad1f6fb61b643cd546d03daf587a9ae421f7b56e8e06e0a076f00d06",
+  "latest_loop_slug": "qwen4-35b-a3b-128k-roofline90-r13",
+  "hardware": {
+    "gpus": 1,
+    "gpu_type": "H100",
+    "replicas": 1,
+    "tensor_parallel_size": 1,
+    "data_parallel_size": 1,
+    "note": "1x H100 contingency; frozen target is 2xH100_SXM ($15.58/hr)"
+  },
+  "context_window": 131072,
+  "thinking": true,
+  "cold_prefix": true,
+  "primary_metric": "throughput_per_gpu_dollar",
+  "aggregate_output_tps_c16_min": 279.24090292324473,
+  "aggregate_output_tps_c16_reps": [
+    279.24090292324473
+  ],
+  "c16_mean": 279.24090292324473,
+  "c16_stability_ratio": 1.0,
+  "c16_wall_sec": [
+    75.99531364440918
+  ],
+  "ttft_p95_sec": 62.192447662353516,
+  "c1_output_tps": null,
+  "c4_output_tps": null,
+  "c1_c4_note": "Stage 1 fast_probe (23 requests: 2 warmup + 16 C16 + 5 quality_dev) does not measure C1/C4; Stage 2 full frozen eval (102 requests) requires Stage 1 to clear max(best_c16_min*1.10, 2779.2501) and was skipped.",
+  "cached_tokens": 0,
+  "cached_tokens_unreported_requests": 21,
+  "cached_tokens_note": "Server ran enable_prefix_caching=false; streaming usage omitted prompt_tokens_details on 21/23 requests, so cached_tokens_total is reported as 0; unique 128-bit nonces and unique prompt SHA-256 hashes verified across all requests.",
+  "cold_start_ready_sec": 565.8490929603577,
+  "cold_start_note": "created 2026-12-28T15:57:20.776922Z -> scheduled 16:00:22.897429Z -> REPLICA_BOOT 16:06:46.427950Z -> READY 16:06:46.626015Z. created->READY 565.85s <= 1200s gate; scheduled->READY 383.73s. Worker startup log: 220.3s worker startup (load model 76.3s, JIT warmup 21.4s, FlashInfer autotune 8.8s, CUDA graphs 15.0s), init engine 133.36s.",
+  "tps_per_gpu": 279.24090292324473,
+  "throughput_per_gpu_dollar": 35.846072262290726,
+  "gpu_hourly_usd": 7.79,
+  "replica_hourly_usd": 7.79,
+  "quality_dev": {
+    "passed": 5,
+    "total": 5,
+    "pass_rate": 1.0,
+    "failed_families": []
+  },
+  "long_context": {
+    "requests": 16,
+    "answer_ok": 16,
+    "finish_stop": 16,
+    "reasoning_observed": 16,
+    "nonempty_final": 16,
+    "prompt_tokens_min": 65961,
+    "prompt_tokens_max": 123338,
+    "mean_completion_tokens": 1326.3125,
+    "errors": []
+  },
+  "unique_nonces": true,
+  "unique_prompt_sha256": true,
+  "total_requests": 23,
+  "gate_checks": {
+    "aggregate_output_tps_c16_min": {
+      "pass": false,
+      "value": 279.24090292324473,
+      "threshold": ">= 2779.2501"
+    },
+    "c16_stability_ratio": {
+      "pass": true,
+      "value": 1.0,
+      "threshold": "in [0.90, 1.0]"
+    },
+    "ttft_p95_sec": {
+      "pass": false,
+      "value": 62.192447662353516,
+      "threshold": "<= 4.2017"
+    },
+    "c1_output_tps": {
+      "pass": null,
+      "value": null,
+      "threshold": ">= 1044.3241",
+      "note": "not evaluated in stage1 fast_probe"
+    },
+    "quality_dev_pass_rate": {
+      "pass": true,
+      "value": 1.0,
+      "threshold": ">= 0.85"
+    },
+    "long_context_exact_answer": {
+      "pass": true,
+      "value": "16/16 answer_ok; 16/16 finish_stop",
+      "threshold": "16/16 all"
+    },
+    "cached_tokens": {
+      "pass": true,
+      "value": 0,
+      "unreported_requests": 21,
+      "threshold": "== 0"
+    },
+    "cold_start_ready_sec": {
+      "pass": true,
+      "value": 565.8490929603577,
+      "threshold": "<= 1200"
+    },
+    "throughput_per_gpu_dollar": {
+      "pass": false,
+      "value": 35.846072262290726,
+      "threshold": ">= 178.3858"
+    }
+  },
+  "gates_passed": false,
+  "gate_failures": [
+    "aggregate_output_tps_c16_min 279.2409 < 2779.2501",
+    "ttft_p95_sec 62.1924 > 4.2017",
+    "throughput_per_gpu_dollar 35.8461 < 178.3858",
+    "c1_output_tps not evaluated in stage1 fast_probe"
+  ],
+  "roofline_basis": {
+    "tool": "/usr/local/bin/envloop-roofline --preset qwen4-35b-a3b --gpu H100_SXM --num-gpus 2 --gpu-hourly-usd 7.79 --batch-size 16 --prompt-len 96209 --output-len 1390 --target-ratio 0.90 --acceptance-basis",
+    "hardware": {
+      "gpu_type": "H100_SXM",
+      "num_gpus": 2,
+      "gpu_hourly_usd": 7.79,
+      "hourly_cost_usd": 15.58
+    },
+    "workload": {
+      "batch_size": 16,
+      "prompt_len": 96209,
+      "output_len": 1390,
+      "weight_dtype": "bf16",
+      "kv_dtype": "bf16",
+      "mtp_speculative_tokens": 0
+    },
+    "ideal_tps_per_gpu_dollar": 198.2064,
+    "target_ratio": 0.9,
+    "target_tps_per_gpu_dollar": 178.3858,
+    "target_tps_total": 2779.2501,
+    "target_tps_per_gpu": 1389.6251,
+    "prefill_time_bound_sec": 3.7815407,
+    "decode_step_time_bound_ms": 5.181254,
+    "eval_window_bound_sec": 10.983483,
+    "fits_vram": true,
+    "weights_gb": 68.8495,
+    "kv_cache_gb": 36.9855,
+    "vram_capacity_gb": 160.0,
+    "trust_levels": {
+      "params_and_memory": "EXACT",
+      "decode_flops_and_bytes": "EXACT",
+      "ideal_bounds": "BOUND",
+      "target_from_ideal": "BOUND"
+    },
+    "batch1_roofline": {
+      "ideal_tps_per_gpu_dollar": 74.4775,
+      "target_tps_total": 1044.3241,
+      "prefill_time_bound_sec": 0.2363463,
+      "decode_step_time_bound_ms": 0.8618015,
+      "eval_window_bound_sec": 1.4342503,
+      "vram_fits": true
+    },
+    "gate_formulas": {
+      "throughput_per_gpu_dollar_min": "0.90 * ideal_tps_per_gpu_dollar(batch=16) = 0.90 * 198.2064 = 178.3858",
+      "aggregate_output_tps_c16_min": "0.90 * ideal_tps_total(batch=16) = 0.90 * 3088.0557 = 2779.2501 (= target_tps_per_gpu_dollar * $15.58/hr)",
+      "ttft_p95_sec_max": "prefill_time_bound_sec(batch=16) / 0.90 = 3.7815407 / 0.90 = 4.2017",
+      "c1_output_tps_min": "0.90 * ideal_tps_total(batch=1) = 0.90 * 1160.3601 = 1044.3241"
+    }
+  },
+  "budget_policy": {
+    "total_budget_usd": 20.0,
+    "loop_budget_usd": 20.0,
+    "max_iter_cost_usd": 7.0,
+    "total_wall_clock_sec": 10800,
+    "per_iter_timeout_sec": 2700,
+    "inference_job_max_wall_sec": 2400,
+    "inference_job_idle_stop_sec": 300,
+    "parallel_fast_probe_beam": 2,
+    "require_preflight_capacity_check": true,
+    "require_post_threshold_ablation": true
+  },
+  "budget_compliance": {
+    "iteration_inference_jobs_cost_usd": 1.972235,
+    "iteration_bench_jobs_cost_usd": 0.021867,
+    "iteration_total_cost_usd": 1.994102,
+    "cumulative_loop_cost_usd": 14.846853,
+    "loop_budget_usd": 20.0,
+    "within_max_iter_cost_usd": true,
+    "within_loop_budget_usd": true,
+    "note": "Within iteration cap and $20 loop budget."
+  },
+  "jobs": {
+    "inference_job_id": "job_01MAYNXQGCBJNQTC2WHBQFR8S9",
+    "bench_job_id": "job_01MAYPJ1ZB6JSJP9GNJ9TFG6G9",
+    "fast_probe_bench_job_id": "job_01MAYPJ1ZB6JSJP9GNJ9TFG6G9",
+    "bench_trial_id": "trial_01MAYPJ4XB8KNYYEH0XR3MDVF8"
+  },
+  "cleanup": {
+    "inference_job_final_status": "cancelled",
+    "service_status": "DELETED",
+    "cleanup_confirmed": true,
+    "replicas": {
+      "active": 0,
+      "ready": 0
+    },
+    "finished_at": "2026-12-28T16:13:23.660134+00:00",
+    "billable_seconds": 911,
+    "failed_attempt_final_status": "cancelled, DELETED, cleanup_confirmed true, active 0 ready 0, cost $0",
+    "bench_job_status": "completed",
+    "bench_finished_at": "2026-12-28T16:11:17.468437+00:00",
+    "bench_cleanup_confirmed": true,
+    "active_gpu_jobs_remaining": 0,
+    "limit_check": "el limit get 2026-12-28T16:16:07Z: available $21.247397, reserved $0.000000, spent $198.752603, gpus in_use 0, active_jobs 0"
+  },
+  "evidence_scope": "Stage 1 fast_probe (23 requests) on 1xH100 TP1xDP1 isolating official Qwen4 Hopper kv_cache_dtype=nvfp4 (indexer fp8) on restored fp8 baseline; C16 279.24 tok/s (-41.35% vs iter1), TTFT p95 62.19s, quality 5/5, LC 16/16, 35.8461 TPS/($/hr). Failed first attempt job_01MAYMQQFVS50TXZBX15SV4NRS cost $0 due serve.py allowlist; fixed and republished.",
+  "parameter_diff": [
+    "kv_cache_dtype: fp8 -> nvfp4 (official Qwen4 Hopper hardware override; target QSA KV reads/capacity)",
+    "attention_config.indexer_kv_dtype: fp8 -> fp8 (unchanged; paired official indexer setting)",
+    "max_num_batched_tokens: 8192 -> 32768 (revert iteration 3 to iteration 1 baseline)",
+    "compilation_config.cudagraph_mode: FULL_AND_PIECEWISE -> FULL_DECODE_ONLY (revert iteration 3)",
+    "compilation_config.max_prefill_cudagraph_capture_tokens: 8192 -> unset (revert iteration 3)",
+    "compilation_config.mode: 0 -> 0 (unchanged; Qwen4 breakable-CUDA-graph path forces mode NONE)",
+    "moe_backend: flashinfer_cutlass -> flashinfer_cutlass (unchanged; revert iteration 2 MegaMoE MXFP4)",
+    "enable_expert_parallel: false -> false (unchanged)",
+    "quantization_config.moe: unset -> unset (unchanged)",
+    "engram_config.cpu_offload: true -> true (unchanged)",
+    "speculative_config.num_speculative_tokens: 2 -> 2 (unchanged; MTP-2)",
+    "max_num_seqs: 64 -> 64 (unchanged)",
+    "gpu_memory_utilization: 0.94 -> 0.94 (unchanged)",
+    "enable_prefix_caching: false -> false (unchanged; cold-prefix protocol)",
+    "enable_profiler: true -> false (observation-only off vs iter1 profile run)"
+  ],
+  "monitor_metrics_summary": {
+    "source": "GET /v1/jobs/job_01MAYNXQGCBJNQTC2WHBQFR8S9/monitor/metrics?bucket_seconds=30 (raw work/platform_monitor_metrics.json, summary work/monitor_summary.json; 69 series, 27 compute buckets sampled, provider sls, status ready, available true, truncated false, request_metrics_available false)",
+    "compute_window": {
+      "start": 1798473443.962836,
+      "end": 1798474465.10669,
+      "bucket_seconds": 30,
+      "gpu_utilization_percent_max": 96.5373169412843,
+      "sm_utilization_percent": {
+        "min": 0.0,
+        "mean": 10.459984592882243,
+        "max": 96.5373169412843,
+        "nonzero_buckets": 9,
+        "nonzero_mean": 31.37995377864673
+      },
+      "tensor_core_utilization_percent": {
+        "min": 0.0,
+        "mean": 1.8409895489027552,
+        "max": 19.26817733299938
+      },
+      "dram_bandwidth_utilization_percent": {
+        "min": 0.00091114510783159,
+        "mean": 5.462598490690078,
+        "max": 50.24424168216479
+      },
+      "vram_used_mib": {
+        "min": 487.75,
+        "mean": 53492.59027777778,
+        "max": 77034.5625,
+        "total_mib": 81559.0,
+        "max_percent": 94.45255888375287
+      },
+      "gpu_cache_usage_perc": {
+        "min": 0.0,
+        "mean": 0.046219646799137495,
+        "max": 0.451655629139,
+        "nonzero_buckets": 3
+      },
+      "power_watts": {
+        "min": 46.077,
+        "mean": 113.15225925925925,
+        "max": 345.578
+      },
+      "pcie_rx_mib_per_sec": {
+        "min": 0.349609375,
+        "mean": 2.9545355902777777,
+        "max": 40.064453125
+      },
+      "pcie_tx_mib_per_sec": {
+        "min": 0.4580078125,
+        "mean": 2.263744212962963,
+        "max": 16.66796875
+      },
+      "cpu_utilization_percent": {
+        "min": 0.8397396754815878,
+        "mean": 2.987006822334639,
+        "max": 13.393125960669972
+      },
+      "num_preemptions_total": 0,
+      "prefix_cache_hits_total": 0,
+      "prefix_cache_queries_total": 0,
+      "prompt_tokens_total_last": 1682406.0,
+      "generation_tokens_total_last": 23585.0,
+      "request_success_total_last": 23.0,
+      "generation_tokens_per_second_max": 361.74572729675583,
+      "time_to_first_token_seconds_p99_max": 79.6
+    },
+    "note": "Monitor 30s buckets cover inference job creation through deletion; app scrape series have fewer points (request_metrics_available=false). Compute series confirm GPU activity bursts (SM max 96.54%, DRAM max 50.24%, power max 345.58W), VRAM peak 77,034.6 MiB / 81,559 MiB = 94.45%, zero preemptions, zero prefix cache hits, and 23 successful requests with 1,682,406 prompt tokens and 23,585 generation tokens. Per-request app series are incomplete (request_metrics_available=false) and are not used as primary throughput evidence; primary evidence is the independent frozen Bench Job."
+  },
+  "kv_cache_startup": {
+    "kv_cache_dtype_log_confirmed": "Using nvfp4 data type to store kv cache",
+    "qsa_kernel_selected": "QWEN4_EXP_QSA_TRITON [kv_cache=nvfp4] for all QSA layers (runtime log lines 165/192)",
+    "gpu_kv_cache_size_tokens": 3712614,
+    "max_concurrency_131072_tokens": 28.32,
+    "kv_cache_memory_gib": 30.71,
+    "blocks": 2266,
+    "note": "Startup log at 16:06:28 shows nvfp4 KV cache accepted on SM90 H100, 3,712,614 tokens, 30.71 GiB KV, 28.32x max concurrency at 131072 tokens."
+  }
+}
