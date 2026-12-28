@@ -7,11 +7,17 @@ Published recipe:
 Base recipe: `envloop://recipes/envloop/inference-qwen4-35b-a3b-vllm@bbee6eb593a8571e082b5cfced850253f666c07b426c88b655a43330fadffbe4`
 (`envloop-recipe` v2.75.0 `CUDA_HOME`/nvcc toolchain environment included in the recipe tree).
 
+The recipe defaults are `tensor_parallel_size = 2`, `data_parallel_size = 1`. The measured best
+r12 iteration 1 run on 2×H100 served with **TP1×DP2** by overriding `tensor_parallel_size=1` and
+`data_parallel_size=2` in the Inference Job params while keeping `max_num_batched_tokens = 32768`
+(C16 614.29 tok/s, 39.4283 TPS/($/hr), TTFT p95 27.41 s). The r12 iteration 3 job-param override of
+`max_num_batched_tokens = 131072` regressed 44.3% and is not recommended.
+
 ## Locked serving configuration (`recipe.toml`)
 
 - Model `Qwen/Qwen4-35B-A3B` revision `849378c8db0d4537b7c6731738147378729d8920`, dtype `bfloat16`
-- `max_model_len = 131072`, `tensor_parallel_size = 2`, `data_parallel_size = 1` (single replica, 2×H100)
-- `max_num_batched_tokens = 32768` default (job param override to `131072` validated in iteration 2)
+- `max_model_len = 131072`, `tensor_parallel_size = 2`, `data_parallel_size = 1` (single replica, 2×H100; best measured run overrides to TP1×DP2 via job params)
+- `max_num_batched_tokens = 32768` (best measured value; job-param override to `131072` in iteration 3 regressed)
 - `max_num_seqs = 64`, `gpu_memory_utilization = 0.94`, `enforce_eager = false`
 - `enable_chunked_prefill = true`, `enable_prefix_caching = false`, `async_scheduling = true`
 - `kv_cache_dtype = fp8`, `quantization = fp8_per_block`
@@ -30,24 +36,29 @@ Engine image pinned in JobSpecs:
 Use `solution/prepare.py` to emit offline deliverables (`--plan` prints the summary; `--output DIR`
 writes `inference.job.json`, `bench.job.json`, `protocol.json`, `recipe-config.json`, `probe-chat.json`).
 The validated Inference JobSpec requests 2×H100, 16 CPUs, `memory_mb = 196608`, `storage_mb = 262144`,
-`shm_mb = 16384`, `max_replicas = 1`, `max_cost_usd = 10`.
+`shm_mb = 16384`, `max_replicas = 1`, `max_cost_usd = 8.5`, TP1×DP2, `max_num_batched_tokens = 32768`.
 
 ## Measured results (frozen bench `...thinking-bench@cb3832c1...`)
 
 | Run | Stage | Config delta | C16 min (tok/s) | TPS/$ | TTFT p95 (s) | Quality | Cold start (s) | Gates |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| r8 iter 1 | fast_probe (23 req) | TP2, fp8_per_block, flashinfer GDN, MTP2, 32768 | 497.50 | 31.93 | 31.65 | 5/5 | 632.0 | fail (stretch Roofline-90) |
+| r12 iter 1 (**best**) | fast_probe (23 req) | TP1×DP2, recipe c72, `max_num_batched_tokens 32768` | **614.29** | **39.43** | **27.41** | 5/5 | 970.48 | fail (stretch Roofline-90) |
+| r12 iter 2 | fast_probe (23 req) | recipe `ef4b0c11`: `moe_backend flashinfer_cutlass -> deep_gemm` | 560.34 | 35.97 | 32.25 | 5/5 | 862.03 | fail (stretch Roofline-90) |
+| r12 iter 3 | fast_probe (23 req) | recipe c72, `max_num_batched_tokens 32768 -> 131072` job override | 342.37 | 21.97 | 56.96 | 5/5 | 674.56 | fail (stretch Roofline-90; 15/16 long-context exact) |
+| r8 iter 1 | fast_probe (23 req) | TP2×DP1, fp8_per_block, flashinfer GDN, MTP2, 32768 | 497.50 | 31.93 | 31.65 | 5/5 | 632.0 | fail (stretch Roofline-90) |
 | r8 iter 2 | fast_probe (23 req) | `max_num_batched_tokens 32768 -> 131072` + post-READY long-context warmup | 472.96 | 30.36 | 31.21 | 5/5 | 533.75 | fail (stretch Roofline-90) |
 | r7 (historical, previous loop) | full (102 req) | fp8_per_tensor, triton GDN, 131072, autotune disabled | 499.60 | 32.07 | 27.60 | 20/20 | 692.24 | fail (old 500 floor by 0.40) |
 
 All runs used `enable_prefix_caching = false`, unique 128-bit nonce at byte 0, `cached_tokens == 0`,
-thinking mode `qwen4`, and 16/16 or 48/48 long-context reasoning + nonempty final answers.
+thinking mode `qwen4`, and 16/16 or 48/48 long-context reasoning + nonempty final answers (r12 iter 3
+had 15/16 exact/stop with one 2048-token cap).
 
 The Roofline-90 stretch gates (`throughput_per_gpu_dollar >= 178.3858`, C16 `>= 2779.2501`,
 TTFT p95 `<= 4.2017 s`, C1 `>= 1044.3241`) are derived from the offline `envloop-roofline`
 2×H100 SXM bf16 batch-16 basis (ideal `198.2064` TPS/$, prefill bound `3.7815 s`, decode bound
-`3088.0557` tok/s). With cold 64K–123K prompts the measured wall time is prefill-bound (~50K
-aggregate prompt tok/s, TTFT p95 ~31 s), so honest measurements reach ~17% of the stretch target.
+`3088.0557` tok/s). With cold 64K–123K prompts the measured wall time is prefill/queue-bound
+(~34K–41K aggregate prompt tok/s, TTFT p95 ~27–57 s), so honest measurements reach at best ~22% of the
+stretch target.
 
 ## Sources
 

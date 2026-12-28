@@ -1,0 +1,34 @@
+{
+  "schema": "rsi-cookbook.verifier-evidence/v1",
+  "task": "envloop/inference-qwen4-35b-a3b-128k-thinking-500tps-vllm",
+  "solution_scripts": ["solution/solve.sh", "solution/prepare.py", "tests/test.sh", "tests/verify.py"],
+  "checks": {
+    "offline_plan": {
+      "command": "python3 -B solution/prepare.py --plan",
+      "exit_code": 0,
+      "loop": "qwen4-35b-a3b-128k-roofline90-r12",
+      "best_iteration": 1,
+      "measured_reference_throughput_per_gpu_dollar": 39.42825310361429
+    },
+    "local_oracle_verifier": {
+      "command": "RSI_OUTPUT_DIR=<tmp-output> RSI_VERIFIER_LOG_DIR=<tmp-verifier-log> bash solution/solve.sh && RSI_OUTPUT_DIR=<tmp-output> RSI_VERIFIER_LOG_DIR=<tmp-verifier-log> bash tests/test.sh",
+      "exit_code": 0,
+      "reward": 1,
+      "reward_report": {
+        "task": "envloop/inference-qwen4-35b-a3b-128k-thinking-500tps-vllm",
+        "status": "completed",
+        "reward": 1,
+        "errors": []
+      },
+      "generated_deliverables": [
+        "report.json",
+        "protocol.json",
+        "recipe-config.json",
+        "probe-chat.json",
+        "inference.job.json",
+        "bench.job.json"
+      ],
+      "note": "Validates deliverable schema and honest gate accounting (gates_passed=false for Stage 1 fast_probe); does not assert the Roofline-90 stretch gates were met."
+    }
+  }
+}

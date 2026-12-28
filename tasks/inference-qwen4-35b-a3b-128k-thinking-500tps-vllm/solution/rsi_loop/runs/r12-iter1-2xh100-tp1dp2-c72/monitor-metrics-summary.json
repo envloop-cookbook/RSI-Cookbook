@@ -1,0 +1,25 @@
+{
+  "source": "EnvLoop platform GET /v1/jobs/job_01MAX4FZK4NMTHPC806YPG9A99/monitor/metrics (30s buckets)",
+  "bench_window_peak": {
+    "prompt_tokens_per_second": 40799.143,
+    "generation_tokens_per_second": 951.255,
+    "gpu0_utilization_percent": 99.0,
+    "gpu1_utilization_percent": 99.0,
+    "gpu0_sm_utilization_percent": 83.618,
+    "gpu1_sm_utilization_percent": 72.901,
+    "gpu0_tensor_core_utilization_percent": 12.183,
+    "gpu1_tensor_core_utilization_percent": 8.941,
+    "gpu0_dram_bandwidth_utilization_percent": 38.081,
+    "gpu1_dram_bandwidth_utilization_percent": 32.396,
+    "gpu0_power_watts": 384.882,
+    "gpu1_power_watts": 391.09,
+    "request_queue_time_seconds_p99": 14.9,
+    "request_prefill_time_seconds_p99": 9.93
+  },
+  "vram_used_mib": {
+    "gpu0": 79868.875,
+    "gpu1": 79302.875,
+    "total_mib": 81559.0
+  },
+  "note": "Peak buckets show both GPUs busy but low tensor-core utilization (9-12%) and moderate DRAM bandwidth (32-38%), consistent with a prefill/kernel-launch-bound mixed GDN/MoE workload. Values are 30s buckets that mix idle gaps between probes."
+}
