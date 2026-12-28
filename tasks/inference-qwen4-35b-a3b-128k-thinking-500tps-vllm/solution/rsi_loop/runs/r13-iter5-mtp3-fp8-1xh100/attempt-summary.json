@@ -1,0 +1,85 @@
+{
+  "schema": "rsi-cookbook.r13-attempt-summary/v1",
+  "loop": "qwen4-35b-a3b-128k-roofline90-r13",
+  "iteration": 5,
+  "status": "startup_failed_unmeasured",
+  "planned_metric": "throughput_per_gpu_dollar",
+  "planned_change": "speculative_config.num_speculative_tokens: 2 -> 3 on restored fp8 KV baseline",
+  "candidate_recipe": "envloop://recipes/rsi-agent/qwen4-35b-a3b-128k-thinking-vllm@57f245ff554ae35e914d646649a5829b185ba1afd815549740705cfcd1eb5985",
+  "candidate_commit": "785adc99049b2b481cb4ace7acf64c471d25bb7d",
+  "inference_job_id": "job_01MAYRK0VGND5B8VMM4GAX208A",
+  "inference_trial_id": "trial_01MAYRK41WQPFGKB6W7WA31N0J",
+  "request_id": "r13-i5-mtp3-1x-a-1",
+  "endpoint_id": "ie_ced2d83616af337c8b820e41",
+  "model_alias": "cookbook-qwen4-35b-a3b-128k-roofline90-r13-i5-mtp3-1x-a",
+  "hardware": {
+    "gpus": 1,
+    "gpu_type": "H100",
+    "tensor_parallel_size": 1,
+    "data_parallel_size": 1,
+    "note": "1x H100 contingency; frozen target 2xH100_SXM"
+  },
+  "timeline": {
+    "created_at": "2026-12-28T16:43:55.628331+00:00",
+    "replica_requested_at": "2026-12-28T16:44:06.018438+00:00",
+    "scheduled_at": "2026-12-28T16:57:23.809735+00:00",
+    "running_at": "2026-12-28T16:57:23.879612+00:00",
+    "stop_requested_at": "2026-12-28T17:06:30Z (approx)",
+    "finished_at": "2026-12-28T17:09:27.643084+00:00",
+    "service_status": "DELETED",
+    "terminal_status": "cancelled",
+    "allocation_state": "released",
+    "replicas": {
+      "active": 0,
+      "ready": 0
+    },
+    "cleanup_confirmed": true,
+    "failure": {
+      "number": 502506,
+      "code": "REPLICA_START_FAILED",
+      "phase": "provisioning",
+      "message": "The inference replica failed to start.",
+      "hint": null,
+      "details": {},
+      "retryable": true,
+      "source": {
+        "resource_type": "job",
+        "resource_id": "job_01MAYRK0VGND5B8VMM4GAX208A"
+      },
+      "docs": "https://docs.envloop.ai/reference/errors#502506",
+      "diagnostic_id": null
+    },
+    "cost": {
+      "gpu_usd": 0,
+      "total_usd": 0,
+      "max_cost_usd": 4.2,
+      "remaining_usd": 4.2,
+      "billing_mode": "enforce",
+      "currency": "USD",
+      "estimate": true,
+      "complete": true,
+      "unmetered": false,
+      "budget_exceeded": false,
+      "exceeded_at": null
+    }
+  },
+  "startup_observations": [
+    "Scheduler queue wait about 13.5 minutes (REPLICA_REQUESTED 16:44:06 -> scheduled 16:57:23).",
+    "Model registry Xet prefetch progressed 2 shards/7.68GB at 240s, 10/38.40GB at 480s, 15/55.48GB at 540s and 570s; 30 shards total.",
+    "Stopped before READY to protect the $20 loop budget; terminal cancelled/DELETED, cleanup_confirmed true, active 0, ready 0, cost $0.00.",
+    "Platform failure code 502506 REPLICA_START_FAILED (phase provisioning) recorded on the cancelled job.",
+    "No benchmark Job was submitted, no platform monitor metrics were collected, and no throughput_per_gpu_dollar measurement exists."
+  ],
+  "bench_job_id": null,
+  "measured": null,
+  "spend_usd": 0.0,
+  "cleanup": {
+    "terminal_status": "cancelled",
+    "service_status": "DELETED",
+    "cleanup_confirmed": true,
+    "active_replicas": 0,
+    "ready_replicas": 0,
+    "released": true
+  },
+  "ledger_note": "Iteration 5 submission ledger line 180 has submission_receipt complete=false and no protected submission_acceptance because the submission invocation was not verified at call time; abort_iteration refused on the unresolved paid call. Public reconciliation of historical unresolved lines requires a personal project administrator and returned HTTP 403 RSI_RECONCILIATION_FORBIDDEN for the workspace service account. No ledger file was edited."
+}
