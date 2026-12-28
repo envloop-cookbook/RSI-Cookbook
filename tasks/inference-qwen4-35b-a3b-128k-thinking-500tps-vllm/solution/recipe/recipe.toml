@@ -50,7 +50,7 @@ max_lora_rank = { type = "integer", default = 16, enum = [8, 16, 32, 64] }
 [params.engine_args]
 type = "object"
 locked = true
-default = { enforce_eager = false, max_num_seqs = 64, enable_prefix_caching = false, enable_chunked_prefill = true, async_scheduling = true, disable_log_requests = true, quantization = "fp8_per_block", kv_cache_dtype = "fp8", reasoning_parser = "qwen4", seed = 17, generation_config = "vllm", trust_remote_code = true, tokenizer_mode = "qwen4", language_model_only = true, gdn_prefill_backend = "flashinfer", max_num_batched_tokens = 32768, speculative_config = { method = "mtp", num_speculative_tokens = 2, index_share_for_mtp_iteration = true }, engram_config = { cpu_offload = true }, linear_backend = "cutlass", moe_backend = "flashinfer_cutlass", attention_config = { indexer_kv_dtype = "fp8" }, compilation_config = { mode = 0, cudagraph_mode = "FULL_DECODE_ONLY" } }
+default = { enforce_eager = false, max_num_seqs = 64, enable_prefix_caching = false, enable_chunked_prefill = true, async_scheduling = true, disable_log_requests = true, quantization = "fp8_per_block", kv_cache_dtype = "fp8", reasoning_parser = "qwen4", seed = 17, generation_config = "vllm", trust_remote_code = true, tokenizer_mode = "qwen4", language_model_only = true, gdn_prefill_backend = "flashinfer", max_num_batched_tokens = 32768, speculative_config = { method = "mtp", num_speculative_tokens = 2, index_share_for_mtp_iteration = true }, engram_config = { cpu_offload = true }, linear_backend = "cutlass", moe_backend = "deep_gemm", attention_config = { indexer_kv_dtype = "fp8" }, compilation_config = { mode = 0, cudagraph_mode = "FULL_DECODE_ONLY" } }
 
 [params.engine_args.properties.enforce_eager]
 type = "boolean"
