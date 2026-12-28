@@ -1,4 +1,9 @@
-"""Prepare Qwen4-35B-A3B 128K thinking cold-prefix Roofline-90 deliverables offline."""
+"""Prepare Qwen4-35B-A3B 128K thinking cold-prefix Roofline-90 deliverables offline.
+
+The measured best configuration is RSI Loop r12 iteration 1: 2x H100 TP1xDP2,
+published recipe c72adc185b0842b96548b8082e92c43a373c09b34426de23a65e7e92d85503b2,
+and max_num_batched_tokens=32768 (C16 614.29 tok/s, 39.4283 TPS/($/hr)).
+"""
 
 from __future__ import annotations
 
@@ -31,7 +36,7 @@ ROOFLINE_MAX_COLD_START_SEC = 1200
 
 
 def build_recipe_config() -> dict[str, Any]:
-    """Return the measured 2x H100 TP2 FP8-KV MTP2 Roofline-90 serving config."""
+    """Return the measured best r12 2x H100 TP1xDP2 FP8-KV MTP2 serving config."""
     return {
         "schema": "rsi-cookbook.vllm-serving-config/v2",
         "task": TASK_NAME,
@@ -45,17 +50,17 @@ def build_recipe_config() -> dict[str, Any]:
         "image": VLLM_IMAGE,
         "gpus": 2,
         "gpu_type": "H100",
-        "tensor_parallel_size": 2,
-        "data_parallel_size": 1,
+        "tensor_parallel_size": 1,
+        "data_parallel_size": 2,
         "max_model_len": 131072,
-        "max_num_batched_tokens": 131072,
+        "max_num_batched_tokens": 32768,
         "max_num_seqs": 64,
         "gpu_memory_utilization": 0.94,
         "kv_cache_dtype": "fp8",
         "engine_args": {
             "enforce_eager": False,
             "max_num_seqs": 64,
-            "max_num_batched_tokens": 131072,
+            "max_num_batched_tokens": 32768,
             "quantization": "fp8_per_block",
             "kv_cache_dtype": "fp8",
             "language_model_only": True,
@@ -92,7 +97,8 @@ def build_recipe_config() -> dict[str, Any]:
             "--compilation-config {\"mode\": 0, \"cudagraph_mode\": \"FULL_DECODE_ONLY\"}",
         ],
         "job_param_overrides": {
-            "max_num_batched_tokens": "recipe default 32768 overridden to 131072 via Inference Job params.max_num_batched_tokens (iteration 2)",
+            "tensor_parallel_size": "recipe default 2 overridden to 1 via Inference Job params.tensor_parallel_size (r12 iteration 1 best)",
+            "data_parallel_size": "recipe default 1 overridden to 2 via Inference Job params.data_parallel_size (r12 iteration 1 best)",
         },
     }
 
@@ -109,7 +115,7 @@ def build_probe_chat() -> dict[str, Any]:
         "Compute the sum of amount values for category alpha and finish with `FINAL_ANSWER: <integer>`."
     )
     return {
-        "model": "YOUR_WORKSPACE_ID/cookbook-qwen4-35b-a3b-128k-roofline90-r8-i2",
+        "model": "YOUR_WORKSPACE_ID/cookbook-qwen4-35b-a3b-128k-roofline90-r12-i1-dp2",
         "temperature": 0,
         "seed": 17,
         "max_tokens": 2048,
@@ -127,12 +133,12 @@ def build_probe_chat() -> dict[str, Any]:
 
 
 def build_inference_job() -> dict[str, Any]:
-    """Return the validated 2x H100 TP2 inference JobSpec envelope."""
+    """Return the validated 2x H100 TP1xDP2 inference JobSpec envelope."""
     return {
         "spec": {
             "schema": "envloop.job/v2",
             "type": "inference",
-            "name": "cookbook-qwen4-35b-a3b-128k-roofline90-r8-i2",
+            "name": "cookbook-qwen4-35b-a3b-128k-roofline90-r12-i1-dp2",
             "runner": RUNNER,
             "recipe": CANDIDATE_RECIPE,
             "params": {
@@ -140,9 +146,9 @@ def build_inference_job() -> dict[str, Any]:
                 "model_download_source": "huggingface",
                 "prefetch_base_model": True,
                 "max_model_len": 131072,
-                "tensor_parallel_size": 2,
-                "data_parallel_size": 1,
-                "max_num_batched_tokens": 131072,
+                "tensor_parallel_size": 1,
+                "data_parallel_size": 2,
+                "max_num_batched_tokens": 32768,
                 "max_num_seqs": 64,
                 "gpu_memory_utilization": 0.94,
                 "enforce_eager": False,
@@ -165,7 +171,7 @@ def build_inference_job() -> dict[str, Any]:
                 "scale_to_zero_after_seconds": 300,
             },
             "budget": {
-                "max_cost_usd": 10,
+                "max_cost_usd": 8.5,
             },
         }
     }
@@ -177,7 +183,7 @@ def build_bench_job() -> dict[str, Any]:
         "spec": {
             "schema": "envloop.job/v2",
             "type": "bench",
-            "name": "cookbook-qwen4-35b-a3b-128k-roofline90-r8-i2-fast",
+            "name": "cookbook-qwen4-35b-a3b-128k-roofline90-r12-i1-fast",
             "runner": RUNNER,
             "recipe": BENCH_RECIPE,
             "resources": {
@@ -188,12 +194,12 @@ def build_bench_job() -> dict[str, Any]:
             },
             "params": {
                 "endpoint": "/v1/jobs/INFERENCE_JOB_ID/inference",
-                "model": "YOUR_WORKSPACE_ID/cookbook-qwen4-35b-a3b-128k-roofline90-r8-i2",
+                "model": "YOUR_WORKSPACE_ID/cookbook-qwen4-35b-a3b-128k-roofline90-r12-i1-dp2",
                 "stage": "fast_probe",
                 "mode": "dev",
             },
             "budget": {
-                "max_cost_usd": 2,
+                "max_cost_usd": 1,
             },
         }
     }
@@ -222,7 +228,7 @@ def main() -> None:
                     "base_recipe": BASE_RECIPE,
                     "candidate_recipe": "envloop://recipes/" + CANDIDATE_RECIPE,
                     "hardware_envelope": {"max_gpus": 2, "allowed_gpu_types": ["H100"], "max_replicas": 1},
-                    "candidate_hardware": {"gpus": 2, "gpu_type": "H100", "tensor_parallel_size": 2, "data_parallel_size": 1},
+                    "candidate_hardware": {"gpus": 2, "gpu_type": "H100", "tensor_parallel_size": 1, "data_parallel_size": 2},
                     "context_window": 131072,
                     "thinking": True,
                     "cold_prefix": True,
@@ -251,21 +257,23 @@ def main() -> None:
                     },
                     "measured_reference": {
                         "stage": "fast_probe",
-                        "aggregate_output_tps_c16_min": 472.96081176006044,
-                        "throughput_per_gpu_dollar": 30.35691988190375,
-                        "tps_per_gpu": 236.48040588003022,
-                        "ttft_p95_sec": 31.209156274795532,
+                        "loop": "qwen4-35b-a3b-128k-roofline90-r12",
+                        "best_iteration": 1,
+                        "aggregate_output_tps_c16_min": 614.2921833543106,
+                        "throughput_per_gpu_dollar": 39.42825310361429,
+                        "tps_per_gpu": 307.1460916771553,
+                        "ttft_p95_sec": 27.40836763381958,
                         "c1_output_tps": None,
-                        "cold_start_ready_sec": 533.747318,
+                        "cold_start_ready_sec": 970.479028,
                         "quality_dev_pass_rate": 1.0,
                         "gates_passed": False,
                         "gate_failures": [
-                            "aggregate_output_tps_c16_min 472.961 < 2779.2501",
-                            "ttft_p95_sec 31.209 > 4.2017",
-                            "throughput_per_gpu_dollar 30.357 < 178.3858",
+                            "aggregate_output_tps_c16_min 614.292 < 2779.2501",
+                            "ttft_p95_sec 27.408 > 4.2017",
+                            "throughput_per_gpu_dollar 39.428 < 178.3858",
                             "c1_output_tps not evaluated in stage1 fast_probe",
                         ],
-                        "note": "Best honest 2xH100 TP2 measurement reaches ~17% of the Roofline-90 target; cold 128K prefill dominates wall time.",
+                        "note": "Best honest r12 measurement (iteration 1 of 3; iterations 2 and 3 regressed and were rejected) reaches 22.1% of the Roofline-90 target; cold 128K prefill dominates wall time.",
                     },
                 },
                 indent=2,
